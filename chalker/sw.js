@@ -3,7 +3,7 @@
  * Provides offline caching for PWA functionality
  */
 
-const CACHE_NAME = 'chalker-v135';
+const CACHE_NAME = 'chalker-v136';
 
 // Files to cache for offline use
 const CACHE_FILES = [
@@ -31,7 +31,10 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         console.log('Caching app files');
-        return cache.addAll(CACHE_FILES)
+        // Fetch every file fresh from the server ({cache: 'reload'}), never from the
+        // browser's HTTP cache: a stale copy there would be stored as the new version
+        // (v5.5.3 on a phone kept the old chalker.js and chalker.css this way)
+        return cache.addAll(CACHE_FILES.map(url => new Request(url, { cache: 'reload' })))
           .catch((err) => {
             console.error('Failed to cache app files:', err);
           });
