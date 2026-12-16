@@ -141,6 +141,24 @@ const CACHE_NAME = 'chalker-v105';
 
 Increment by 1 with each release (e.g. `chalker-v105` → `chalker-v106`). The service worker's `activate` handler deletes any cache whose name doesn't match `CACHE_NAME`, then re-fetches and re-caches every file in `CACHE_FILES`. Without this bump, installed PWAs keep serving the previously cached files from offline storage — the script-tag cache buster alone is not enough.
 
+Bump `CACHE_NAME` for **any** change under `chalker/` (HTML, CSS, JS, fonts, images), not only `chalker.js`. The service worker serves every file from its cache first, so a changed stylesheet alone never reaches an installed Chalker without the bump.
+
+**6c. `CACHE_FILES` in `chalker/sw.js`** — when a release adds, renames or removes a file the Chalker loads (a font, a script, a stylesheet, an image), update the list. A file missing from it is not available offline; a file listed but gone makes the whole install step fail silently (the Chalker then runs from the network until the next release).
+
+**6d. Keep `{ cache: 'reload' }` in the install step.** The install step fetches every file with:
+
+```js
+cache.addAll(CACHE_FILES.map(url => new Request(url, { cache: 'reload' })))
+```
+
+This goes straight to the server, past the browser's own HTTP cache. The server sends no caching headers for `/chalker/`, so a browser may keep its own copy of a file for days. Without `reload`, a new service worker can copy those old files into the new cache and serve them as the new version. That happened with the first v5.5.3 deploy: a phone kept v5.5.2 even after removing the installed app and restarting the browser, and the same-day re-release fixed it (`chalker-v136`). Never change it back to a plain `cache.addAll(CACHE_FILES)`.
+
+**6e. After the deploy — check that it arrived:**
+
+1. On the server: `curl -s https://newtondarts.com/chalker/sw.js | grep CACHE_NAME` shows the new cache name. Do the same for any other deployed instance (e.g. a club's own Docker host, which may pull the new image later).
+2. On a phone or tablet: open the Chalker, close it completely, and open it again. The first launch installs the new version in the background; the second shows it. Tap **New**: the version at the bottom of the menu is the new one.
+3. If a device still shows the old version: do **not** clear the site's data (that deletes the Chalker's match history, which lives in IndexedDB, not in the cache). The cure is a new release with a bumped `CACHE_NAME`; the device sets itself up again on its next online launch.
+
 ### Step 7 — Review `llms.txt`
 
 Review `llms.txt` for accuracy against the new release. AI services use this file to describe NewTon — outdated or missing information means wrong answers across every AI model.
