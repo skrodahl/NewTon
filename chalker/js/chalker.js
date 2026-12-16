@@ -7,7 +7,7 @@
   'use strict';
 
   // Keep in sync with APP_VERSION in js/main.js
-  const CHALKER_VERSION = '5.5.3';
+  const CHALKER_VERSION = '5.5.4';
 
   /**
    * Escape a value for safe interpolation into innerHTML (element text and quoted
@@ -3110,7 +3110,19 @@
     return false;
   }
 
+  /**
+   * Register the service worker (offline use and updates). Here, not in an inline script in
+   * index.html, so it also runs where the server's Content Security Policy blocks inline code
+   */
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log('Service worker registered'))
+      .catch(err => console.log('Service worker registration failed:', err));
+  }
+
   async function init() {
+    registerServiceWorker();
     await openDB();
     initEventListeners();
     await loadSettings();

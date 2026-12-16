@@ -399,7 +399,7 @@
     <script src="js/qr-scanner.umd.min.js"></script>
     <script src="js/db.js"></script>
     <script src="js/newton-integrity.js"></script>
-    <script src="js/chalker.js?v=39"></script>
+    <script src="js/chalker.js?v=40"></script>
     <!-- Optional network client. Separately licensed (see ../licensed/LICENSE.md) and
          may be absent; the Chalker works fully without it. -->
     <script src="../licensed/js/network-chalker.js?v=1"></script>
@@ -408,14 +408,5 @@
         <button class="install-btn" id="installAppBtn">Install</button>
         <button class="install-dismiss" id="installDismissBtn">✕</button>
     </div>
-
-    <script>
-        // Register service worker for PWA functionality
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js')
-                .then(reg => console.log('Service worker registered'))
-                .catch(err => console.log('Service worker registration failed:', err));
-        }
-    </script>
 </body>
 </html>

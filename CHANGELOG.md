@@ -1,3 +1,24 @@
+## **v5.5.4** — Fresh Chalk (2026-12-16)
+
+### Release
+
+- Version 5.5.4: `APP_VERSION` and `CHALKER_VERSION`, Chalker cache busters (`chalker.js?v=40`, `chalker-v137`), release pages `releases/index.html` and `releases/v5.5.4.html`, `sitemap.xml`, `Docs/ReleaseNotes/RELEASE-NOTES-v5.5.4.md`. Title chosen by Claude (the maintainer gave none; easy to rename before tagging).
+
+### The Chalker updates reliably
+
+- **Why v5.5.3 didn't reach some devices.** After the v5.5.3 deploy (and its same-day re-release with `{cache: 'reload'}`) a phone kept the old Chalker, even after removing the installed app and restarting the browser, and a computer showed the old one until a hard refresh. Three causes, found on the live server:
+  1. **`/chalker/` got the wrong headers.** In nginx a regex `location` beats a plain prefix one, so the address people open, `/chalker/`, matched the directory rule `location ~ ^(.+)/$` and got the site's strict Content Security Policy (`script-src 'self'`), not the Chalker's own block. Under it the browser blocked the inline script in `chalker/index.html` that registers the service worker, so opening `/chalker/` never registered or updated it (only `/chalker/index.html`, the landing page's link, did). The inline `style="display:none"` attributes were blocked there too.
+  2. **No caching headers.** With none, the browser keeps its own copy of a page or file for as long as it judges fresh (a share of the file's age, so days for files that rarely change), and loads the old `index.html`, and through it the old script and stylesheet, without asking the server.
+  3. **The service workers on newtondarts.com deleted each other's caches.** The Chalker's `activate` deleted every cache not named `CACHE_NAME`, including the I-Ching app's on the same site, and the I-Ching service worker does the same to the Chalker's.
+- **The fixes.**
+  - `docker/nginx-http.conf`, `docker/nginx-ssl.conf`: `location ^~ /chalker/` (the `^~` makes it win over the regex locations, so `/chalker/` gets the Chalker's headers), and `Cache-Control: no-cache` there: the browser always asks the server first, which answers with a cheap 304 when nothing changed.
+  - `chalker/js/chalker.js`: `registerServiceWorker()`, called first in `init()`, replaces the inline script in `chalker/index.html`, so the service worker registers even where a server's policy blocks inline code (other clubs' own setups).
+  - `chalker/sw.js`: `activate` deletes only the Chalker's own old caches (`chalker-` names).
+- Tested with the Docker image built locally: `/chalker/`, `/chalker/index.html`, the stylesheet and `sw.js` all get the Chalker's policy and `no-cache`; `/chalker` still redirects; the landing, `tournament.php`, `/releases/`, the user guide and `/i-ching/` unchanged. In the browser, opening `/chalker/` registers the service worker and caches all 16 files; after a simulated release (cache name and stylesheet changed in the container) two loads gave the new cache with the changed stylesheet.
+- A device still holding an old `index.html` in the browser's own cache keeps it until the browser asks again: a reload (pull down to refresh on a phone) does that at once.
+- `releases/README.md` Step 6 updated: the nginx `^~` and `no-cache`, no inline scripts in the Chalker, and NPM's "Cache Assets" kept off.
+- Files changed: `docker/nginx-http.conf`, `docker/nginx-ssl.conf`, `chalker/index.html`, `chalker/js/chalker.js`, `chalker/sw.js`, `releases/README.md`.
+
 ## **v5.5.3** — You Know the Score (2026-12-16)
 
 ### Release

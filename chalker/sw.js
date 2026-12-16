@@ -3,7 +3,7 @@
  * Provides offline caching for PWA functionality
  */
 
-const CACHE_NAME = 'chalker-v136';
+const CACHE_NAME = 'chalker-v137';
 
 // Files to cache for offline use
 const CACHE_FILES = [
@@ -53,7 +53,8 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames
-            .filter((name) => name !== CACHE_NAME)
+            // only the Chalker's own old caches: other apps on the same site keep theirs
+            .filter((name) => name.startsWith('chalker-') && name !== CACHE_NAME)
             .map((name) => {
               console.log('Deleting old cache:', name);
               return caches.delete(name);

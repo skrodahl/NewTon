@@ -153,10 +153,17 @@ cache.addAll(CACHE_FILES.map(url => new Request(url, { cache: 'reload' })))
 
 This goes straight to the server, past the browser's own HTTP cache. The server sends no caching headers for `/chalker/`, so a browser may keep its own copy of a file for days. Without `reload`, a new service worker can copy those old files into the new cache and serve them as the new version. That happened with the first v5.5.3 deploy: a phone kept v5.5.2 even after removing the installed app and restarting the browser, and the same-day re-release fixed it (`chalker-v136`). Never change it back to a plain `cache.addAll(CACHE_FILES)`.
 
-**6e. After the deploy — check that it arrived:**
+**6e. The server side (set up once, keep it that way)** — in `docker/nginx-http.conf` and `docker/nginx-ssl.conf` the Chalker's block is `location ^~ /chalker/` with `add_header Cache-Control "no-cache" always;`:
 
-1. On the server: `curl -s https://newtondarts.com/chalker/sw.js | grep CACHE_NAME` shows the new cache name. Do the same for any other deployed instance (e.g. a club's own Docker host, which may pull the new image later).
-2. On a phone or tablet: open the Chalker, close it completely, and open it again. The first launch installs the new version in the background; the second shows it. Tap **New**: the version at the bottom of the menu is the new one.
+- The `^~` matters: in nginx a regex `location` beats a plain prefix one, so without it `/chalker/` (the address people open) is caught by the directory rule `location ~ ^(.+)/$` and gets the site's strict policy instead of the Chalker's. That is what kept v5.5.3 from reaching some devices.
+- `no-cache` makes the browser ask the server before using its own copy of any Chalker file (a cheap 304 when nothing changed). Without it the browser decides by itself how long a file stays fresh, often days.
+- Keep the Chalker free of inline scripts: the service worker is registered from `chalker.js` (`registerServiceWorker()`), so it also works on servers with a strict policy.
+- Behind Nginx Proxy Manager (newtondarts.com): keep **Cache Assets** off for the proxy host, or the proxy keeps its own copies of the Chalker's files.
+
+**6f. After the deploy — check that it arrived:**
+
+1. On the server: `curl -s https://newtondarts.com/chalker/sw.js | grep CACHE_NAME` shows the new cache name, and `curl -sI https://newtondarts.com/chalker/ | grep -i -E 'cache-control|content-security'` shows `no-cache` and the Chalker's policy (`'unsafe-inline'`). Do the same for any other deployed instance (e.g. a club's own Docker host, which may pull the new image later).
+2. On a phone or tablet: open the Chalker (reload the page once if it was already open), close it completely, and open it again. The first launch installs the new version in the background; the second shows it. Tap **New**: the version at the bottom of the menu is the new one.
 3. If a device still shows the old version: do **not** clear the site's data (that deletes the Chalker's match history, which lives in IndexedDB, not in the cache). The cure is a new release with a bumped `CACHE_NAME`; the device sets itself up again on its next online launch.
 
 ### Step 7 — Review `llms.txt`

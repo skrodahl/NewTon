@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://newtondarts.com/releases/">
-    <title>v5.5.3 &mdash; You Know the Score</title>
-    <meta name="description" content="NewTon DC Tournament Manager v5.5.3 release notes. The Chalker, redesigned: a scoreboard you can read from the oche, one circle for every ton, a keypad that stays out of the way. Plus Rematch after a finished match and a tie-break that comes back after a correction.">
+    <title>v5.5.4 &mdash; Fresh Chalk</title>
+    <meta name="description" content="NewTon DC Tournament Manager v5.5.4 release notes. The Chalker now updates reliably on every phone and tablet, so the redesign from v5.5.3 actually arrives.">
     <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
     <link rel="preload" href="../fonts/Insignia-Regular.otf" as="font" type="font/otf" crossorigin>
     <link rel="preload" href="../fonts/Inter-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
@@ -17,109 +17,68 @@
 
 <div class="docs-content">
 
-    <h1>You Know the Score</h1>
-    <p class="docs-subtitle">NewTon DC Tournament Manager v5.5.3 &mdash; December 16, 2026</p>
+    <h1>Fresh Chalk</h1>
+    <p class="docs-subtitle">NewTon DC Tournament Manager v5.5.4 &mdash; December 16, 2026</p>
 
-    <a href="https://github.com/skrodahl/NewTon/releases/tag/v5.5.3" target="_blank" rel="noopener" class="btn-github btn-download-top">Download v5.5.3</a>
+    <a href="https://github.com/skrodahl/NewTon/releases/tag/v5.5.4" target="_blank" rel="noopener" class="btn-github btn-download-top">Download v5.5.4</a>
 
     <nav class="docs-toc">
         <h2>Contents</h2>
         <ol>
             <li><a href="#overview">Overview</a></li>
-            <li><a href="#chalker">The Chalker, redesigned</a></li>
-            <li><a href="#screens">Every screen in the same family</a></li>
-            <li><a href="#fixes">Two Chalker fixes</a></li>
-            <li><a href="#landing">The landing page</a></li>
-            <li><a href="#club">NewTon DC club-specific changes</a></li>
+            <li><a href="#updates">The Chalker updates reliably</a></li>
+            <li><a href="#selfhost">If you host it yourself</a></li>
             <li><a href="#files">Files Changed</a></li>
             <li><a href="#migration">Migration</a></li>
         </ol>
     </nav>
 
     <h2 id="overview">Overview</h2>
-    <p>The Chalker is the screen people actually look at on a darts night: propped up on a tablet next to the board, read by two players from the oche and worked by a third person with a thumb. Its look was over a year old, and it showed: at our own club it felt clunky, and the circles around the tons had never quite worked.</p>
-    <p>This release gives the whole Chalker a new look, from the scoring screen to every dialog, Stats, Match complete and History. <strong>It works exactly as before:</strong> the same flows, the same buttons in the same order, the same QR codes, the same saved matches. It was designed for tablets in portrait first, and it works just as well on a phone.</p>
+    <p>v5.5.3 redesigned the Chalker, and on some phones and tablets the redesign never showed up: they kept the old Chalker, even after reinstalling it. This release makes sure every Chalker picks up a new version, this one and every one after it. If you saw the new look already, nothing changes for you.</p>
 
     <hr>
 
-    <h2 id="chalker">The Chalker, redesigned</h2>
-    <p>One idea runs through it: the scoreboard and the chalkboard are for the players at the oche, read from a few metres away; the keypad is for the person scoring, and only needs to be big enough to hit.</p>
+    <h2 id="updates">The Chalker updates reliably</h2>
     <ul>
-        <li><strong>A scoreboard, not a header.</strong> The two players sit in a dark band as cards. The player to throw lights up with an orange border and a soft glow, the score in white; the other steps back. Names are in the club&rsquo;s own typeface and end in &ldquo;&hellip;&rdquo; instead of wrapping.</li>
-        <li><strong>The match score you can read across the room.</strong> Each card shows legs won as a counter, like a TV scoreboard, and the three-dart average for the match so far. &ldquo;Leg 2 of 5&rdquo; sits at the top, right in the middle on a tablet.</li>
-        <li><strong>Who started the leg</strong> gets a small &ldquo;1st&rdquo; tag on their card, instead of a green name.</li>
-        <li><strong>One circle for every ton.</strong> 100 and up gets the traditional ring, and its colour climbs with the score: a dark ring for 100, a gold ring for 140, and a solid red circle with white figures for the 180. The ring is drawn by the cell itself, so it never wraps, clips or makes a row taller.</li>
-        <li><strong>A quieter chalkboard.</strong> The same five columns, with fine lines instead of a grid, To go bold and dark, Scored lighter, and the darts count as a light spine down the middle. The last three rounds before a tie-break still shade in. The score being typed sits in its own cell, framed in orange with a caret.</li>
-        <li><strong>A keypad that stays out of the way.</strong> Clear digits on white keys that sink a little when pressed, delete as a grey key with the &#9003; symbol, and OK as the one dark button. On a tablet it is more compact than before, which leaves more of the screen for the board.</li>
-        <li><strong>New, Stats and History moved to the top.</strong> They used to sit right above the digits, where a slip from the 1 could land on New in the middle of a match. Now they are in the top bar, away from the keys.</li>
-        <li><strong>Lane and referee</strong> show under the cards when the match came from the tournament, and disappear when there are none.</li>
+        <li><strong>The Chalker&rsquo;s address now gets the Chalker&rsquo;s own server settings.</strong> Opening the Chalker at <code>/chalker/</code> was handled by a stricter rule meant for the website&rsquo;s other pages. That rule blocked the small piece of code that keeps an installed Chalker up to date, so a Chalker opened that way never learned about new versions.</li>
+        <li><strong>The browser checks with the server before using its own copy.</strong> Without instructions, a browser keeps its own copy of a page for as long as it sees fit, sometimes days. The Chalker now tells it to ask the server first. When nothing has changed the answer is tiny, so it costs nothing at the board.</li>
+        <li><strong>The update code no longer depends on the server&rsquo;s rules.</strong> It moved into the Chalker&rsquo;s own script, so it works on any server, however strict.</li>
+        <li><strong>The Chalker keeps to its own offline copy.</strong> When it updated, it also cleared the offline copies of any other app on the same website. Now it only clears its own.</li>
     </ul>
+    <p><strong>On a phone or tablet that still shows the old Chalker:</strong> open it in the browser and reload the page once (pull down to refresh). From then on it updates by itself. Your match history is kept; there is no need to clear anything.</p>
 
     <hr>
 
-    <h2 id="screens">Every screen in the same family</h2>
-    <ul>
-        <li><strong>Dialogs</strong> rise from the bottom on a phone and sit as a card in the middle of a tablet.</li>
-        <li><strong>Checkout</strong> names the player and the score (&ldquo;Johan Berg, 90&rdquo;) and asks how many darts it took, with three big answers.</li>
-        <li><strong>New match</strong> puts Rematch first and says what it repeats (the players, the starting score, the best of), with QR and Network side by side under &ldquo;From the tournament&rdquo;.</li>
-        <li><strong>Match setup</strong> has the common starting scores and best-ofs as buttons, one tap each, with Custom and More for anything else.</li>
-        <li><strong>Starting player</strong> shows the two names as big buttons, with Random underneath.</li>
-        <li><strong>Stats, Match complete and History details</strong> share one layout: the names either side of the score, the winner marked, then the numbers in three groups (Averages, Scoring, Finishing), with the better of the two values in bold and marked with an orange dot.</li>
-        <li><strong>Every leg</strong> is a card with its own small chalkboard, the same circles, a &ldquo;1st&rdquo; tag, and badges for a short leg (with its darts), a tie-break, or a leg still in progress. A checkout shows as &ldquo;&#10003; 2&rdquo;: done, in two darts.</li>
-        <li><strong>History</strong> is grouped by day (Today, Yesterday, then the date), with the winner in bold and the result large.</li>
-    </ul>
-
-    <hr>
-
-    <h2 id="fixes">Two Chalker fixes</h2>
-    <ul>
-        <li><strong>Rematch after a finished match.</strong> New offered Rematch only during a match and hid it once the match was over, which is exactly when a rematch is wanted. Now it is there after a finished match too.</li>
-        <li><strong>The tie-break question comes back after a correction.</strong> When both players reach the maximum rounds, the Chalker asks who won the tie-break. Cancel lets the scorer correct a score first, but after the correction the question never came back, and a full board had nowhere to go. Now a correction that still leaves both players at the limit asks again.</li>
-    </ul>
-
-    <hr>
-
-    <h2 id="landing">The landing page</h2>
-    <ul>
-        <li><strong>New Chalker screenshots</strong> on the landing page and in its share image, in the new look.</li>
-        <li><strong>The dartboard behind the hero is a little brighter.</strong> It is still a dark background, but you can now make out the segments.</li>
-    </ul>
-
-    <hr>
-
-    <h2 id="club">NewTon DC club-specific changes</h2>
-    <ul>
-        <li><strong>The season final&rsquo;s cups are drawn with the A and D group winners in one half and B and C in the other:</strong> A1 v B2, D1 v C2, C1 v D2, B1 v A2, and the B cup the same with the 3rd and 4th places. The groups are seeded, so A and B hold the two strongest players; now they can only meet in the final. Pointed out by the winner of the first season final. Only the club&rsquo;s own installation has the season final, so nothing changes anywhere else.</li>
-    </ul>
+    <h2 id="selfhost">If you host it yourself</h2>
+    <p>The fix is in the Docker image&rsquo;s web server settings, so pulling v5.5.4 is all it takes. If you serve NewTon through your own web server instead, give <code>/chalker/</code> a <code>Cache-Control: no-cache</code> header, and if a reverse proxy sits in front, keep its asset caching off for the Chalker.</p>
 
     <hr>
 
     <h2 id="files">Files Changed</h2>
     <ul>
-        <li><code>chalker/index.html</code>, <code>chalker/styles/chalker.css</code>, <code>chalker/js/chalker.js</code> &mdash; the redesign and the two fixes</li>
-        <li><code>chalker/fonts/Insignia-Regular.otf</code> (new), <code>chalker/sw.js</code>, <code>chalker/manifest.json</code> &mdash; the club&rsquo;s typeface in the Chalker, offline cache, theme colour</li>
-        <li><code>chalker/README.md</code>, <code>userguide.html</code>, <code>Docs/CHALKER-PERSISTENCE.md</code> &mdash; the new layout described</li>
-        <li><code>Screenshots/chalker-scoreboard.jpg</code>, <code>Screenshots/th-chalker-scoreboard.jpg</code>, <code>Screenshots/newton-share.png</code>, <code>css/home.css</code> &mdash; the landing page</li>
-        <li><code>js/groups.js</code>, <code>js/bracket-rendering.js</code>, <code>js/results-config.js</code>, <code>js/clean-match-progression.js</code> (comment), <code>Docs/SEASON-FINAL.md</code> &mdash; the season final&rsquo;s cup order</li>
-        <li><code>Docs/mockups/chalker-redesign.html</code> (new) &mdash; the design the redesign was built from</li>
+        <li><code>docker/nginx-http.conf</code>, <code>docker/nginx-ssl.conf</code> &mdash; the Chalker&rsquo;s settings for <code>/chalker/</code> itself, and <code>no-cache</code></li>
+        <li><code>chalker/index.html</code>, <code>chalker/js/chalker.js</code> &mdash; the update code moved into the Chalker&rsquo;s script</li>
+        <li><code>chalker/sw.js</code> &mdash; clears only its own old offline copies</li>
+        <li><code>releases/README.md</code> &mdash; the release checklist for the Chalker&rsquo;s updates</li>
     </ul>
 
     <hr>
 
     <h2 id="migration">Migration</h2>
-    <p>No migration required. Fully compatible with all existing tournament data, Chalker matches and match history. Nothing stored has changed: a match in progress on a Chalker carries on in the new look.</p>
-    <p>This release moves <code>:latest</code> forward to v5.5.3. Installed Chalker apps refresh automatically on their next online launch.</p>
+    <p>No migration required. Fully compatible with all existing tournament data, Chalker matches and match history. Nothing stored has changed.</p>
+    <p>This release moves <code>:latest</code> forward to v5.5.4. Installed Chalker apps refresh on their next online launch; one that still shows the old look needs a single reload.</p>
 
     <hr>
 
-    <p><em>NewTon DC Tournament Manager v5.5.3 &mdash; You Know the Score</em></p>
+    <p><em>NewTon DC Tournament Manager v5.5.4 &mdash; Fresh Chalk</em></p>
 
-    <a href="https://github.com/skrodahl/NewTon/releases/tag/v5.5.3" target="_blank" rel="noopener" class="btn-github btn-download-bottom">Download v5.5.3</a>
+    <a href="https://github.com/skrodahl/NewTon/releases/tag/v5.5.4" target="_blank" rel="noopener" class="btn-github btn-download-bottom">Download v5.5.4</a>
 
     <hr>
 
     <h2>Previous Releases</h2>
     <ul>
+        <li><a href="v5.5.4.html">v5.5.4</a> &mdash; December 16, 2026 &mdash; Fresh Chalk</li>
         <li><a href="v5.5.3.html">v5.5.3</a> &mdash; December 16, 2026 &mdash; You Know the Score</li>
         <li><a href="v5.5.2.html">v5.5.2</a> &mdash; November 16, 2026 &mdash; NewTon DC Only: The Lens Steps Aside</li>
         <li><a href="v5.5.1.html">v5.5.1</a> &mdash; November 13, 2026 &mdash; Mainly Malm&ouml; Manager Mods</li>
