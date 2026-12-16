@@ -7,7 +7,7 @@
   'use strict';
 
   // Keep in sync with APP_VERSION in js/main.js
-  const CHALKER_VERSION = '5.5.2';
+  const CHALKER_VERSION = '5.5.3';
 
   /**
    * Escape a value for safe interpolation into innerHTML (element text and quoted
@@ -111,6 +111,10 @@
     player2Anchor: document.getElementById('player2-anchor'),
     player1Score: document.getElementById('player1-score'),
     player2Score: document.getElementById('player2-score'),
+    player1Legs: document.getElementById('player1-legs'),
+    player2Legs: document.getElementById('player2-legs'),
+    player1Avg: document.getElementById('player1-avg'),
+    player2Avg: document.getElementById('player2-avg'),
     chalkboardBody: document.getElementById('chalkboard-body'),
     matchInfoBar: document.getElementById('match-info-bar'),
 
@@ -128,6 +132,9 @@
     networkCancelBtn: document.getElementById('network-cancel-btn'),
     checkoutModal: document.getElementById('checkout-modal'),
     checkoutCancelBtn: document.getElementById('checkout-cancel-btn'),
+    checkoutTitle: document.getElementById('checkout-title'),
+    tiebreakKicker: document.getElementById('tiebreak-kicker'),
+    rematchDetail: document.getElementById('rematch-detail'),
     tiebreakModal: document.getElementById('tiebreak-modal'),
     tiebreakTitle: document.getElementById('tiebreak-title'),
     tiebreakMessage: document.getElementById('tiebreak-message'),
@@ -250,6 +257,7 @@
    * @param {HTMLElement} modal
    */
   function showModal(modal) {
+    if (modal === elements.configModal) syncConfigChips();
     modal.classList.add('active');
   }
 
@@ -391,11 +399,7 @@
       state.currentPlayer = state.currentPlayer === 1 ? 2 : 1;
 
       // Check for tie-break: max rounds reached by both players, no checkout
-      const maxRounds = state.config.maxRounds;
-      const p1Visits = currentLeg.visits.filter(v => v.player === 1).length;
-      const p2Visits = currentLeg.visits.filter(v => v.player === 2).length;
-
-      if (p1Visits >= maxRounds && p2Visits >= maxRounds && !currentLeg.winner) {
+      if (isTiebreakDue()) {
         updateDisplay();
         showTiebreakModal();
         return;
@@ -404,6 +408,19 @@
 
     updateDisplay();
     saveCurrentMatch();
+  }
+
+  /**
+   * Is a tie-break due: both players have thrown the max rounds in the current leg without a checkout
+   * @returns {boolean}
+   */
+  function isTiebreakDue() {
+    const currentLeg = state.legs[state.legs.length - 1];
+    if (!currentLeg || currentLeg.winner) return false;
+    const maxRounds = state.config.maxRounds;
+    const p1Visits = currentLeg.visits.filter(v => v.player === 1).length;
+    const p2Visits = currentLeg.visits.filter(v => v.player === 2).length;
+    return p1Visits >= maxRounds && p2Visits >= maxRounds;
   }
 
   /**
@@ -572,6 +589,7 @@
 
     // Store the checkout score for when we get the darts count
     elements.checkoutModal.dataset.checkoutScore = checkoutScore;
+    elements.checkoutTitle.textContent = `${state.config[`player${state.currentPlayer}Name`]}, ${currentScore}`;
 
     // Show/hide dart buttons based on minimum darts needed
     const dartButtons = elements.checkoutModal.querySelectorAll('.btn-dart');
@@ -592,8 +610,9 @@
     const p2Name = state.config.player2Name;
 
     // Set modal content for starting player selection
-    elements.tiebreakTitle.textContent = 'Starting Player';
-    elements.tiebreakMessage.textContent = 'Select who throws first:';
+    elements.tiebreakKicker.textContent = `${state.config.startingScore} \u00b7 best of ${state.config.bestOf}`;
+    elements.tiebreakTitle.textContent = 'Who throws first?';
+    elements.tiebreakMessage.textContent = 'Or let the Chalker pick.';
 
     // Player 1 shown first (as registered)
     elements.tiebreakP1Btn.textContent = p1Name;
@@ -618,8 +637,9 @@
     const p2Name = state.config.player2Name;
 
     // Set modal content for tie-break
-    elements.tiebreakTitle.textContent = 'Tie-Break';
-    elements.tiebreakMessage.textContent = 'Max rounds reached. Each player throws 3 darts - highest score wins.';
+    elements.tiebreakKicker.textContent = `Leg ${state.legs.length} \u00b7 max rounds reached`;
+    elements.tiebreakTitle.textContent = 'Tie-break';
+    elements.tiebreakMessage.textContent = 'Each player throws 3 darts, the highest score wins. Who won?';
 
     // Show leg starter first
     if (legStarter === 1) {
@@ -1381,16 +1401,17 @@
     elements.player1Score.classList.add('idle');
     elements.player2Score.classList.add('idle');
 
-    // Reset leg display
-    elements.legDisplay.textContent = '0 - 0';
+    // Reset leg display and the cards' legs and averages
+    elements.legDisplay.textContent = '';
+    updateCardFoot(null);
 
     // Show placeholder player names
     elements.player1Header.textContent = '---';
     elements.player2Header.textContent = '---';
 
-    // Remove active state from anchors
-    elements.player1Anchor.classList.remove('active');
-    elements.player2Anchor.classList.remove('active');
+    // Remove active and leg-starter state from the cards
+    elements.player1Anchor.classList.remove('active', 'leg-starter');
+    elements.player2Anchor.classList.remove('active', 'leg-starter');
 
     // Clear chalkboard
     document.getElementById('chalk-tbody').innerHTML = '';
@@ -1411,6 +1432,66 @@
    */
   function showConfigModal() {
     showModal(elements.configModal);
+  }
+
+  // The match setup's chips: the common starting scores and best-ofs one tap away.
+  // They only set the existing select (and the custom score toggle), which startMatch() reads.
+  const CHIP_SCORES = ['101', '201', '301', '401', '501', '601', '701', '1001'];
+  const CHIP_BEST_OF = ['1', '3', '5', '7', '9', '11'];
+
+  /**
+   * Build the setup chips and wire them to the selects they stand for
+   */
+  function initConfigChips() {
+    const chipHtml = (values, more) => values.map(v => `<button type="button" class="chip" data-value="${v}">${v}</button>`).join('') +
+      `<button type="button" class="chip chip-more" data-more="1">${more}</button>`;
+    const scoreChips = document.getElementById('starting-score-chips');
+    const bestOfChips = document.getElementById('best-of-chips');
+    scoreChips.innerHTML = chipHtml(CHIP_SCORES, 'Custom\u2026');
+    bestOfChips.innerHTML = chipHtml(CHIP_BEST_OF, 'More\u2026');
+
+    scoreChips.addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      const toggle = elements.startingScoreCustomToggle;
+      if (chip.dataset.more) {
+        if (!toggle.checked) toggle.click();
+      } else {
+        if (toggle.checked) toggle.click();
+        elements.startingScore.value = chip.dataset.value;
+      }
+      syncConfigChips();
+    });
+
+    bestOfChips.addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      if (chip.dataset.more) {
+        document.getElementById('best-of-wrap').hidden = false;
+        bestOfChips.dataset.more = '1';
+      } else {
+        elements.bestOf.value = chip.dataset.value;
+        delete bestOfChips.dataset.more;
+      }
+      syncConfigChips();
+    });
+    elements.bestOf.addEventListener('change', syncConfigChips);
+  }
+
+  /**
+   * Light the chips that match the current setup values
+   */
+  function syncConfigChips() {
+    const custom = elements.startingScoreCustomToggle.checked;
+    document.querySelectorAll('#starting-score-chips .chip').forEach(chip => {
+      chip.classList.toggle('on', chip.dataset.more ? custom : (!custom && chip.dataset.value === elements.startingScore.value));
+    });
+    const bestOfChips = document.getElementById('best-of-chips');
+    const more = !!bestOfChips.dataset.more || !CHIP_BEST_OF.includes(elements.bestOf.value);
+    document.getElementById('best-of-wrap').hidden = !more;
+    bestOfChips.querySelectorAll('.chip').forEach(chip => {
+      chip.classList.toggle('on', chip.dataset.more ? more : (!more && chip.dataset.value === elements.bestOf.value));
+    });
   }
 
   /**
@@ -1442,22 +1523,23 @@
     elements.player1Score.classList.add('idle');
     elements.player2Score.classList.add('idle');
 
-    // Reset leg display
-    elements.legDisplay.textContent = '0 - 0';
+    // Reset leg display and the cards' legs and averages
+    elements.legDisplay.textContent = '';
+    updateCardFoot(null);
 
     // Reset player names to default or last used
     elements.player1Header.textContent = elements.player1Name.value || 'Player 1';
     elements.player2Header.textContent = elements.player2Name.value || 'Player 2';
 
-    // Remove active state from anchors
-    elements.player1Anchor.classList.remove('active');
-    elements.player2Anchor.classList.remove('active');
+    // Remove active and leg-starter state from the cards
+    elements.player1Anchor.classList.remove('active', 'leg-starter');
+    elements.player2Anchor.classList.remove('active', 'leg-starter');
 
     // Clear chalkboard
     document.getElementById('chalk-tbody').innerHTML = '';
 
     // Show hint in info bar
-    elements.matchInfoBar.textContent = 'Tap NEW to start';
+    elements.matchInfoBar.textContent = 'Tap New to start';
 
     // Disable numpad keys
     updateKeypadState();
@@ -1475,7 +1557,7 @@
     });
 
     // Action buttons are always enabled
-    document.querySelectorAll('.keypad-actions .key').forEach(key => {
+    document.querySelectorAll('.ck-bar .ck-act').forEach(key => {
       key.disabled = false;
     });
   }
@@ -1498,15 +1580,21 @@
     elements.player1Score.textContent = state.player1Score;
     elements.player2Score.textContent = state.player2Score;
 
-    // Update leg display
-    elements.legDisplay.textContent = `${state.player1Legs} - ${state.player2Legs}`;
+    // Update leg display (the top bar) and the cards' legs won and match averages
+    elements.legDisplay.innerHTML = `<b>Leg ${state.legs.length}</b> of ${state.config.bestOf}`;
+    const stats = calculateStats();
+    updateCardFoot({
+      player1Legs: state.player1Legs,
+      player2Legs: state.player2Legs,
+      player1Avg: stats.player1.matchAvg,
+      player2Avg: stats.player2.matchAvg
+    });
 
-    // Update match info bar
+    // Update match info bar (lane and referee; empty, and hidden, for a match without them)
     const infoParts = [];
     if (state.config.laneName) infoParts.push(state.config.laneName);
-    infoParts.push(`Leg ${state.legs.length} of ${state.config.bestOf}`);
     if (state.config.referee) infoParts.push(`Ref: ${state.config.referee}`);
-    elements.matchInfoBar.textContent = infoParts.join(' • ');
+    elements.matchInfoBar.textContent = infoParts.join(' \u00b7 ');
 
     // Update active player indicator
     elements.player1Anchor.classList.toggle('active', state.currentPlayer === 1);
@@ -1518,7 +1606,7 @@
     // Show match complete banner or hide it
     if (state.matchComplete) {
       const winnerName = state.matchWinner === 1 ? state.config.player1Name : state.config.player2Name;
-      elements.matchCompleteBanner.textContent = `${winnerName} wins! Tap STATS to review or NEW to start another match.`;
+      elements.matchCompleteBanner.textContent = `${winnerName} wins! Tap Stats to review or New to start another match.`;
       elements.matchCompleteBanner.style.display = '';
     } else {
       elements.matchCompleteBanner.style.display = 'none';
@@ -1526,6 +1614,18 @@
 
     // Render chalkboard
     renderChalkboard();
+  }
+
+  /**
+   * Show legs won and the match average at the foot of each player card
+   * @param {{player1Legs: number, player2Legs: number, player1Avg: number, player2Avg: number}|null} foot - null clears the cards (idle, waiting)
+   */
+  function updateCardFoot(foot) {
+    const avg = value => value > 0 ? value.toFixed(1) : '\u2013';
+    elements.player1Legs.textContent = foot ? foot.player1Legs : 0;
+    elements.player2Legs.textContent = foot ? foot.player2Legs : 0;
+    elements.player1Avg.textContent = foot ? avg(foot.player1Avg) : '\u2013';
+    elements.player2Avg.textContent = foot ? avg(foot.player2Avg) : '\u2013';
   }
 
   /**
@@ -1622,20 +1722,9 @@
       const p1IsEditing = editingVisitIndex !== null && data.p1VisitIndex === editingVisitIndex;
       const p2IsEditing = editingVisitIndex !== null && data.p2VisitIndex === editingVisitIndex;
 
-      // Content for cells - wrap tons in span for ring styling
-      let p1Content, p2Content;
-      if (p1IsNewEntry || p1IsEditing) {
-        p1Content = inputBuffer || '';
-      } else {
-        const p1Num = parseInt(data.p1Scored, 10);
-        p1Content = p1Num >= 100 ? `<span>${data.p1Scored}</span>` : data.p1Scored;
-      }
-      if (p2IsNewEntry || p2IsEditing) {
-        p2Content = inputBuffer || '';
-      } else {
-        const p2Num = parseInt(data.p2Scored, 10);
-        p2Content = p2Num >= 100 ? `<span>${data.p2Scored}</span>` : data.p2Scored;
-      }
+      // Content for cells (the ring around a ton is drawn by the cell's class)
+      const p1Content = (p1IsNewEntry || p1IsEditing) ? (inputBuffer || '') : data.p1Scored;
+      const p2Content = (p2IsNewEntry || p2IsEditing) ? (inputBuffer || '') : data.p2Scored;
 
       // Classes for cells
       const p1IsActive = p1IsNewEntry || p1IsEditing;
@@ -1688,9 +1777,9 @@
       activeCell.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
-    // Mark leg starter in header
-    elements.player1Header.classList.toggle('leg-starter', legStarter === 1);
-    elements.player2Header.classList.toggle('leg-starter', legStarter === 2);
+    // Mark the leg starter on the cards (the "1st" tag)
+    elements.player1Anchor.classList.toggle('leg-starter', legStarter === 1);
+    elements.player2Anchor.classList.toggle('leg-starter', legStarter === 2);
   }
 
   /**
@@ -1718,15 +1807,16 @@
   }
 
   /**
-   * Get CSS class for score highlighting
+   * Get CSS class for score highlighting: the ring around a ton, its colour climbing with the score
    * @param {number|string} score
-   * @returns {string}
+   * @returns {string} 't180', 't140', 't100' or ''
    */
   function getScoreClass(score) {
     if (score === '' || score === undefined) return '';
     const num = parseInt(score, 10);
-    if (num === 180) return 'ton80';
-    if (num >= 100) return 'ton';
+    if (num === 180) return 't180';
+    if (num >= 140) return 't140';
+    if (num >= 100) return 't100';
     return '';
   }
 
@@ -1735,30 +1825,20 @@
    * Single source of truth for visit rendering across all contexts
    * @param {Visit} visit - The visit to format
    * @param {number} cumulativeDarts - Running dart total after this visit
-   * @returns {{scored: string, left: string|number, dartDisplay: string|number}}
+   * @returns {{scored: string|number, left: string|number, cls: string}} cls: the ton ring ('t100'…) or 'co' for a checkout
    */
   function formatVisitDisplay(visit) {
     if (visit.isCheckout) {
       return {
-        scored: `<span class="checkout-score">x${visit.dartsUsed || 3}</span>`,
-        left: ''
-      };
-    }
-    if (visit.score === 180) {
-      return {
-        scored: `<span class="ton-180-score">${visit.score}</span>`,
-        left: visit.remainingBefore - visit.score
-      };
-    }
-    if (visit.score >= 100) {
-      return {
-        scored: `<span class="ton-score">${visit.score}</span>`,
-        left: visit.remainingBefore - visit.score
+        scored: `\u2713 ${visit.dartsUsed || 3}`,
+        left: '',
+        cls: 'co'
       };
     }
     return {
       scored: visit.score,
-      left: visit.remainingBefore - visit.score
+      left: visit.remainingBefore - visit.score,
+      cls: getScoreClass(visit.score)
     };
   }
 
@@ -1931,6 +2011,21 @@
   }
 
   /**
+   * The match line under the names: lane, extra (e.g. the leg), starting score, best of
+   * @param {object} config - Match config
+   * @param {string} [extra] - Shown after the lane
+   * @returns {string}
+   */
+  function matchMetaLine(config, extra) {
+    const parts = [];
+    if (config.laneName) parts.push(config.laneName);
+    if (extra) parts.push(extra);
+    parts.push(String(config.startingScore));
+    parts.push(`Best of ${config.bestOf || 3}`);
+    return parts.join(' \u00b7 ');
+  }
+
+  /**
    * Populate match stats into DOM elements (shared by end screen, live stats, and history detail)
    * Dynamically generates stats table rows - single source of truth for all stat definitions
    * @param {object} match - Match object with config, legs, stats, player1Legs, player2Legs
@@ -1942,10 +2037,12 @@
     const p1 = stats.player1 || {};
     const p2 = stats.player2 || {};
 
-    // Player names and score
+    // Player names and score (the winner marked, once there is one)
     els.player1Name.textContent = config.player1Name;
     els.player2Name.textContent = config.player2Name;
-    els.finalScore.textContent = `${match.player1Legs} - ${match.player2Legs}`;
+    els.player1Name.classList.toggle('is-winner', match.matchWinner === 1);
+    els.player2Name.classList.toggle('is-winner', match.matchWinner === 2);
+    els.finalScore.innerHTML = `${match.player1Legs}<em>\u2013</em>${match.player2Legs}`;
 
     // Stats table headers
     els.statsP1.textContent = config.player1Name;
@@ -1990,30 +2087,60 @@
     // Helper: format count from array or number (backward compat with old history data)
     const count = (val) => Array.isArray(val) ? val.length : (val || 0);
 
-    // Define all stat rows
-    const rows = [
-      { label: '60+', p1: p1.score60plus || 0, p2: p2.score60plus || 0 },
-      { label: '80+', p1: p1.score80plus || 0, p2: p2.score80plus || 0 },
-      { label: '100+', p1: p1.tons || 0, p2: p2.tons || 0 },
-      { label: '120+', p1: p1.score120plus || 0, p2: p2.score120plus || 0 },
-      { label: '140+', p1: p1.ton40s || 0, p2: p2.ton40s || 0 },
-      { label: '170+', p1: p1.score170plus || 0, p2: p2.score170plus || 0 },
-      { label: '180', p1: p1.ton80s || 0, p2: p2.ton80s || 0 },
-      { label: 'High Finish', p1: p1.highFinish || 0, p2: p2.highFinish || 0 },
-      { label: 'Best Leg', p1: p1.bestLeg || 0, p2: p2.bestLeg || 0 },
-      { label: 'Worst Leg', p1: p1.worstLeg || 0, p2: p2.worstLeg || 0 },
-      { label: `Short Legs (\u2264${shortLegThreshold})`, p1: count(p1.shortLegs), p2: count(p2.shortLegs) },
-      { label: '100+ Finishes', p1: count(p1.highOuts), p2: count(p2.highOuts) },
-      { label: 'First 9 Avg', p1: p1.first9Avg > 0 ? p1.first9Avg.toFixed(1) : '-', p2: p2.first9Avg > 0 ? p2.first9Avg.toFixed(1) : '-' },
-      { label: 'Match Avg', p1: p1.matchAvg > 0 ? p1.matchAvg.toFixed(1) : '-', p2: p2.matchAvg > 0 ? p2.matchAvg.toFixed(1) : '-' },
-      { label: 'Leg Avgs', p1: p1LegAvgs.join(', ') || '-', p2: p2LegAvgs.join(', ') || '-', cls: 'leg-avgs' }
+    // All stat rows, in groups. better: which value is better ('high', 'low'), none for no marking;
+    // both: compare only when both players have a value
+    const firstNine = v => v > 0 ? v.toFixed(1) : '-';
+    const groups = [
+      { title: 'Averages', rows: [
+        { label: 'Match avg', p1: firstNine(p1.matchAvg), p2: firstNine(p2.matchAvg), better: 'high' },
+        { label: 'First 9 avg', p1: firstNine(p1.first9Avg), p2: firstNine(p2.first9Avg), better: 'high' },
+        { label: 'Leg avgs', p1: p1LegAvgs.join(', ') || '-', p2: p2LegAvgs.join(', ') || '-', cls: 'leg-avgs' }
+      ] },
+      { title: 'Scoring', rows: [
+        { label: '60+', p1: p1.score60plus || 0, p2: p2.score60plus || 0, better: 'high' },
+        { label: '80+', p1: p1.score80plus || 0, p2: p2.score80plus || 0, better: 'high' },
+        { label: '100+', p1: p1.tons || 0, p2: p2.tons || 0, better: 'high' },
+        { label: '120+', p1: p1.score120plus || 0, p2: p2.score120plus || 0, better: 'high' },
+        { label: '140+', p1: p1.ton40s || 0, p2: p2.ton40s || 0, better: 'high' },
+        { label: '170+', p1: p1.score170plus || 0, p2: p2.score170plus || 0, better: 'high' },
+        { label: '180', p1: p1.ton80s || 0, p2: p2.ton80s || 0, better: 'high' }
+      ] },
+      { title: 'Finishing', rows: [
+        { label: 'High finish', p1: p1.highFinish || 0, p2: p2.highFinish || 0, better: 'high' },
+        { label: '100+ finishes', p1: count(p1.highOuts), p2: count(p2.highOuts), better: 'high' },
+        { label: `Short legs (\u2264${shortLegThreshold})`, p1: count(p1.shortLegs), p2: count(p2.shortLegs), better: 'high' },
+        { label: 'Best leg', p1: p1.bestLeg || '-', p2: p2.bestLeg || '-', better: 'low' },
+        { label: 'Worst leg', p1: p1.worstLeg || '-', p2: p2.worstLeg || '-', better: 'low', both: true }
+      ] }
     ];
 
-    // Generate table body HTML
+    // The better of two values, or 0 for a tie or nothing to compare (0 and '-' mean none)
+    const betterSide = row => {
+      const a = parseFloat(row.p1), b = parseFloat(row.p2);
+      const has = v => !isNaN(v) && v > 0;
+      if (!row.better || a === b) return 0;
+      if (row.better === 'low') {
+        if (!has(a) && !has(b)) return 0;
+        if (!has(a) || !has(b)) return row.both ? 0 : (has(a) ? 1 : 2); // a best leg beats none
+        return a < b ? 1 : 2;
+      }
+      if (!has(a) && !has(b)) return 0;
+      return (has(a) ? a : 0) > (has(b) ? b : 0) ? 1 : 2;
+    };
+
+    // Generate the grouped rows
     let html = '';
-    for (const row of rows) {
-      const tdCls = row.cls ? ` class="${row.cls}"` : '';
-      html += `<tr><td${tdCls}>${row.p1}</td><td class="stat-label">${row.label}</td><td${tdCls}>${row.p2}</td></tr>`;
+    for (const group of groups) {
+      html += `<section class="stat-group"><h4>${group.title}</h4>`;
+      for (const row of group.rows) {
+        const best = betterSide(row);
+        const cell = (value, side) => {
+          const cls = [row.cls, best === side ? 'best' : ''].filter(Boolean).join(' ');
+          return `<span${cls ? ` class="${cls}"` : ''}>${value}</span>`;
+        };
+        html += `<div class="stat-row">${cell(row.p1, 1)}<label>${row.label}</label>${cell(row.p2, 2)}</div>`;
+      }
+      html += '</section>';
     }
     els.statsBody.innerHTML = html;
   }
@@ -2045,8 +2172,7 @@
     }
 
     // Match info line (end screen specific - shows format without date)
-    const bestOf = match.config.bestOf || 3;
-    elements.endMatchInfo.textContent = `${match.config.startingScore} • Best of ${bestOf}`;
+    elements.endMatchInfo.textContent = matchMetaLine(match.config);
 
     // Populate stats using shared function
     populateMatchStats(match, {
@@ -2309,6 +2435,11 @@
     inputBuffer = '';
     updateDisplay();
     saveCurrentMatch();
+
+    // A correction on a full board (after Cancel on the tie-break question) asks again
+    if (isTiebreakDue()) {
+      showTiebreakModal();
+    }
   }
 
   /**
@@ -2331,6 +2462,7 @@
 
     elements.checkoutModal.dataset.checkoutScore = checkoutScore;
     elements.checkoutModal.dataset.editVisitIndex = visitIdx;
+    elements.checkoutTitle.textContent = `${state.config[`player${visit.player}Name`]}, ${scoreBeforeVisit}`;
 
     // Show/hide dart buttons based on minimum darts needed
     const dartButtons = elements.checkoutModal.querySelectorAll('.btn-dart');
@@ -2370,22 +2502,27 @@
   function handleNewButton() {
     if (state && !state.matchComplete) {
       // During match: confirm first, then show options
-      showConfirm('New Match?', 'Current match will be lost.', () => {
+      showConfirm('New match?', 'The current match will be lost.', () => {
         showSettingsModalForState(false);
       });
     } else {
-      // Idle: show options directly (no Rematch)
-      showSettingsModalForState(true);
+      // Idle or finished: show options directly (nothing to lose). Rematch after a finished
+      // match, not when there has been no match
+      showSettingsModalForState(!state);
     }
   }
 
   /**
    * Show settings modal configured for current state
-   * @param {boolean} isIdle - Whether we're in idle state (no active match)
+   * @param {boolean} isIdle - Whether there is no match at all (hides Rematch)
    */
   function showSettingsModalForState(isIdle) {
     // Hide/show Rematch button and message based on state
     elements.rematchBtn.style.display = isIdle ? 'none' : 'block';
+    if (state && state.config) {
+      const c = state.config;
+      elements.rematchDetail.textContent = `${c.player1Name} v ${c.player2Name} \u00b7 ${c.startingScore} \u00b7 best of ${c.bestOf}`;
+    }
     elements.settingsModalMessage.style.display = 'none'; // Message shown in confirm dialog
     const versionEl = document.getElementById('chalker-version');
     if (versionEl) versionEl.textContent = 'v' + CHALKER_VERSION;
@@ -2411,7 +2548,7 @@
 
     // Match info line
     const bestOf = match.config.bestOf || 3;
-    elements.statsMatchInfo.textContent = `${match.config.startingScore} • Best of ${bestOf}`;
+    elements.statsMatchInfo.textContent = matchMetaLine(match.config, `Leg ${state.legs.length} of ${bestOf}`);
 
     // Populate stats using shared function
     populateMatchStats(match, {
@@ -2444,7 +2581,7 @@
       return;
     }
 
-    let html = '<h3>Leg Scoresheets</h3>';
+    let html = '<h3 class="legs-title">Legs</h3>';
 
     // Track running score after each leg
     let p1LegsWon = 0;
@@ -2463,7 +2600,7 @@
         p2LegsWon++;
       }
 
-      const runningScore = `${p1LegsWon} - ${p2LegsWon}`;
+      const runningScore = `${p1LegsWon}–${p2LegsWon}`;
 
       // Calculate total darts for this leg to determine if short leg
       const visits = leg.visits || [];
@@ -2471,40 +2608,45 @@
       const totalDarts = winnerVisits.reduce((sum, v) => sum + (v.dartsUsed || 3), 0);
       const shortLegThreshold = getShortLegThreshold(config);
       const isShortLeg = leg.winner && totalDarts <= shortLegThreshold;
-      const shortLegBadge = isShortLeg ? '<span class="short-leg-badge">Short Leg</span>' : '';
 
-      // Determine who throws first this leg (alternating from firstLegStarter)
+      // Who throws first this leg (alternating from firstLegStarter): the "1st" tag
       const firstLegStarter = match.firstLegStarter || null;
       let p1Marker = '', p2Marker = '';
       if (firstLegStarter) {
         const legStarter = legIndex % 2 === 0 ? firstLegStarter : (firstLegStarter === 1 ? 2 : 1);
-        p1Marker = legStarter === 1 ? '* ' : '';
-        p2Marker = legStarter === 2 ? '* ' : '';
+        const tag = '<span class="leg-first" title="Started this leg">1st</span>';
+        p1Marker = legStarter === 1 ? tag : '';
+        p2Marker = legStarter === 2 ? tag : '';
       }
 
-      // Status text
-      let statusText;
-      if (isInProgress) {
-        statusText = '<span class="in-progress-badge">In Progress</span>';
-      } else {
-        statusText = `${escapeHtml(winnerName)} wins ${shortLegBadge}`;
-      }
+      // Badges: in progress, short leg, tie-break
+      let badges = '';
+      if (isInProgress) badges += '<span class="leg-badge live">In progress</span>';
+      if (isShortLeg) badges += `<span class="leg-badge">Short leg · ${totalDarts}</span>`;
+      if (leg.tiebreak) badges += '<span class="leg-badge">Tie-break</span>';
 
       html += `
-        <div class="leg-scoresheet${isInProgress ? ' leg-in-progress' : ''}">
-          <div class="leg-scoresheet-header">
-            <span class="leg-scoresheet-title">Leg ${legIndex + 1}</span>
-            <span class="leg-scoresheet-score">${isInProgress ? '' : runningScore}</span>
-            <span class="leg-scoresheet-winner">${statusText}</span>
+        <div class="leg-card${isInProgress ? ' leg-in-progress' : ''}">
+          <div class="leg-card-head">
+            <b>Leg ${legIndex + 1}</b>
+            <span class="who">${isInProgress ? '' : escapeHtml(winnerName)}</span>
+            ${badges}
+            <span class="sc">${isInProgress ? '' : runningScore}</span>
           </div>
-          <table class="leg-scoresheet-table">
+          <table class="chalk-table leg-board">
+            <colgroup><col><col><col class="col-darts"><col><col></colgroup>
             <thead>
-              <tr>
-                <th class="col-scored">${p1Marker}${escapeHtml(config.player1Name.substring(0, 8))}</th>
-                <th class="col-remaining">To Go</th>
+              <tr class="leg-names">
+                <th colspan="2"><span>${escapeHtml(config.player1Name)}</span>${p1Marker}</th>
                 <th class="col-darts"></th>
-                <th class="col-scored">${p2Marker}${escapeHtml(config.player2Name.substring(0, 8))}</th>
-                <th class="col-remaining">To Go</th>
+                <th colspan="2"><span>${escapeHtml(config.player2Name)}</span>${p2Marker}</th>
+              </tr>
+              <tr>
+                <th>Scored</th>
+                <th>To go</th>
+                <th class="col-darts">Darts</th>
+                <th>Scored</th>
+                <th>To go</th>
               </tr>
             </thead>
             <tbody>
@@ -2517,31 +2659,16 @@
       const maxRounds = Math.max(p1Visits.length, p2Visits.length, isInProgress ? 1 : 0);
 
       for (let round = 0; round < maxRounds; round++) {
-        const p1Visit = p1Visits[round];
-        const p2Visit = p2Visits[round];
-
-        let p1Scored = '', p1Left = '';
-        let p2Scored = '', p2Left = '';
-
-        if (p1Visit) {
-          const fmt = formatVisitDisplay(p1Visit);
-          p1Scored = fmt.scored;
-          p1Left = fmt.left;
-        }
-
-        if (p2Visit) {
-          const fmt = formatVisitDisplay(p2Visit);
-          p2Scored = fmt.scored;
-          p2Left = fmt.left;
-        }
+        const p1 = p1Visits[round] ? formatVisitDisplay(p1Visits[round]) : { scored: '', left: '', cls: '' };
+        const p2 = p2Visits[round] ? formatVisitDisplay(p2Visits[round]) : { scored: '', left: '', cls: '' };
 
         html += `
           <tr>
-            <td class="col-scored">${p1Scored}</td>
-            <td class="col-remaining">${p1Left}</td>
+            <td class="col-scored ${p1.cls}">${p1.scored}</td>
+            <td class="col-togo">${p1.left}</td>
             <td class="col-darts">${(round + 1) * 3}</td>
-            <td class="col-scored">${p2Scored}</td>
-            <td class="col-remaining">${p2Left}</td>
+            <td class="col-scored ${p2.cls}">${p2.scored}</td>
+            <td class="col-togo">${p2.left}</td>
           </tr>
         `;
       }
@@ -2553,11 +2680,11 @@
         if (p1Remaining !== startingScore || p2Remaining !== startingScore) {
           html += `
             <tr class="current-remaining-row">
-              <td class="col-scored"></td>
-              <td class="col-remaining current-remaining">${p1Remaining}</td>
+              <td class="col-scored">Left</td>
+              <td class="col-togo current-remaining">${p1Remaining}</td>
               <td class="col-darts"></td>
-              <td class="col-scored"></td>
-              <td class="col-remaining current-remaining">${p2Remaining}</td>
+              <td class="col-scored">Left</td>
+              <td class="col-togo current-remaining">${p2Remaining}</td>
             </tr>
           `;
         }
@@ -2616,6 +2743,9 @@
     // Network modal
     elements.networkStartBtn.addEventListener('click', startNetworkMode);
     elements.networkCancelBtn.addEventListener('click', () => hideModal(elements.networkModal));
+
+    // Match setup chips
+    initConfigChips();
 
     // Keypad number keys
     document.querySelectorAll('.keypad .key[data-value]').forEach(key => {
@@ -2858,17 +2988,38 @@
       return;
     }
 
+    // One card per match, grouped by day: the winner in bold, the result large, the settings small
+    const now = new Date();
+    const dayLabel = date => {
+      const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
+        new Date(date.getFullYear(), date.getMonth(), date.getDate())) / 86400000);
+      if (days === 0) return 'Today';
+      if (days === 1) return 'Yesterday';
+      const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+      if (date.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+      return date.toLocaleDateString('en-GB', opts);
+    };
+
+    let lastDay = null;
     elements.historyList.innerHTML = matches.map((m, index) => {
       const date = new Date(m.timestamp);
-      const dateStr = formatDateYMD(date);
+      const day = dayLabel(date);
+      const heading = day !== lastDay ? `<div class="history-day">${day}</div>` : '';
+      lastDay = day;
       const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-      const winnerName = m.matchWinner === 1 ? m.config.player1Name : m.config.player2Name;
-      const bestOf = m.config.bestOf || 3;
-      return `
+      const name = n => {
+        const html = escapeHtml(m.config[`player${n}Name`]);
+        return m.matchWinner === n ? `<b>${html}</b>` : html;
+      };
+      const meta = [`${m.config.startingScore}`, `best of ${m.config.bestOf || 3}`];
+      if (m.config.laneName) meta.push(escapeHtml(m.config.laneName));
+      meta.push(timeStr);
+      if (!m.matchWinner) meta.unshift('<span class="live">Not finished</span>');
+      return `${heading}
         <div class="history-item" data-index="${index}">
-          <div class="history-players">${escapeHtml(m.config.player1Name)} vs ${escapeHtml(m.config.player2Name)}${m.config.matchId ? ' <span class="qr-badge">QR</span>' : ''}</div>
-          <div class="history-score">${m.player1Legs} - ${m.player2Legs}</div>
-          <div class="history-date">${dateStr} ${timeStr} • ${m.config.startingScore} • Best of ${bestOf} • ${escapeHtml(winnerName)} wins</div>
+          <div class="history-players">${name(1)} v ${name(2)}${m.config.matchId ? ' <span class="qr-badge">QR</span>' : ''}</div>
+          <div class="history-score">${m.player1Legs}–${m.player2Legs}</div>
+          <div class="history-date">${meta.join(' · ')}</div>
         </div>
       `;
     }).join('');
@@ -2891,10 +3042,9 @@
 
     // Date line (history specific - includes timestamp)
     const date = new Date(match.timestamp);
-    const bestOf = config.bestOf || 3;
     elements.detailDate.textContent = formatDateYMD(date) + ' ' +
       date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) +
-      ` • ${config.startingScore} • Best of ${bestOf}`;
+      ' \u00b7 ' + matchMetaLine(config);
 
     // Populate stats using shared function
     populateMatchStats(match, {

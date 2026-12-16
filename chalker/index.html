@@ -6,7 +6,7 @@
     <meta name="screen-orientation" content="portrait">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="theme-color" content="#17191f">
     <title>NewTon Chalker</title>
     <meta name="description" content="NewTon Chalker — tablet scoring app for darts. Records visit scores, tracks leg averages, high finishes, and match statistics. Works offline, no signup required.">
     <link rel="stylesheet" href="styles/chalker.css">
@@ -17,36 +17,43 @@
 <body>
     <!-- Scoring Screen (always shown) -->
     <div id="scoring-screen" class="screen active">
-        <header id="scoring-header" class="scoring-header">
-            <span id="player1-header" class="header-player">Player 1</span>
-            <span id="leg-display" class="leg-score">0 - 0</span>
-            <span id="player2-header" class="header-player">Player 2</span>
+        <!-- The scoreboard band: actions, the two players, lane and referee -->
+        <header id="scoring-header" class="ck-band">
+            <div class="ck-bar">
+                <button class="ck-act" id="key-new"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>New</button>
+                <span id="leg-display" class="ck-leg"></span>
+                <div class="ck-bar-end">
+                    <button class="ck-act" id="key-stats"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Stats</button>
+                    <button class="ck-act" id="key-history"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 6v4l3 2"/><circle cx="10" cy="10" r="7"/></svg>History</button>
+                </div>
+            </div>
+            <div class="ck-players">
+                <div id="player1-anchor" class="ck-card">
+                    <div class="ck-who"><span id="player1-header" class="ck-name">Player 1</span><span class="ck-first" title="Started this leg">1st</span></div>
+                    <div class="ck-score" id="player1-score">501</div>
+                    <div class="ck-foot"><span class="ck-avg">Avg <b id="player1-avg">&ndash;</b></span><span class="ck-legsn"><small>Legs</small><b id="player1-legs">0</b></span></div>
+                </div>
+                <div id="player2-anchor" class="ck-card">
+                    <div class="ck-who"><span id="player2-header" class="ck-name">Player 2</span><span class="ck-first" title="Started this leg">1st</span></div>
+                    <div class="ck-score" id="player2-score">501</div>
+                    <div class="ck-foot"><span class="ck-avg">Avg <b id="player2-avg">&ndash;</b></span><span class="ck-legsn"><small>Legs</small><b id="player2-legs">0</b></span></div>
+                </div>
+            </div>
+            <div class="ck-meta" id="match-info-bar"></div>
         </header>
-
-        <!-- Score anchors at top -->
-        <div class="score-anchors">
-            <div id="player1-anchor" class="score-anchor active">
-                <div class="anchor-score" id="player1-score">501</div>
-            </div>
-            <div id="player2-anchor" class="score-anchor">
-                <div class="anchor-score" id="player2-score">501</div>
-            </div>
-        </div>
-
-        <!-- Match info bar -->
-        <div class="match-info-bar" id="match-info-bar"></div>
 
         <!-- Chalkboard ledger -->
         <div class="chalkboard">
             <div class="chalkboard-body" id="chalkboard-body">
                 <table class="chalk-table">
+                    <colgroup><col><col><col class="col-darts"><col><col></colgroup>
                     <thead>
                         <tr>
                             <th>Scored</th>
-                            <th>To Go</th>
-                            <th>➹</th>
+                            <th>To go</th>
+                            <th class="col-darts">Darts</th>
                             <th>Scored</th>
-                            <th>To Go</th>
+                            <th>To go</th>
                         </tr>
                     </thead>
                     <tbody id="chalk-tbody">
@@ -56,16 +63,11 @@
             </div>
         </div>
 
-        <!-- Match complete banner (shown instead of keypad when match is done) -->
+        <!-- Match complete banner (shown above the keypad when the match is done) -->
         <div id="match-complete-banner" class="match-complete-banner" style="display:none"></div>
 
         <!-- Input section -->
         <div class="input-section">
-            <div class="keypad-actions">
-                <button class="key key-action" id="key-new">NEW</button>
-                <button class="key key-action" id="key-history">HISTORY</button>
-                <button class="key key-action" id="key-stats">STATS</button>
-            </div>
             <div class="keypad">
                 <button class="key" data-value="1">1</button>
                 <button class="key" data-value="2">2</button>
@@ -76,7 +78,7 @@
                 <button class="key" data-value="7">7</button>
                 <button class="key" data-value="8">8</button>
                 <button class="key" data-value="9">9</button>
-                <button class="key key-delete" data-action="delete">DEL</button>
+                <button class="key key-delete" data-action="delete" aria-label="Delete"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.5 5h15A1.5 1.5 0 0 1 26 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15L2.5 12z"/><path d="M14.75 10l4 4M18.75 10l-4 4"/></svg></button>
                 <button class="key" data-value="0">0</button>
                 <button class="key key-enter" data-action="enter">OK</button>
             </div>
@@ -86,12 +88,13 @@
     <!-- Checkout Modal -->
     <div id="checkout-modal" class="modal">
         <div class="modal-content">
-            <h2>Checkout!</h2>
-            <p>How many darts used?</p>
+            <div class="sheet-kicker ok">Checkout</div>
+            <h2 id="checkout-title">Checkout</h2>
+            <p>How many darts did it take?</p>
             <div class="dart-buttons">
-                <button class="btn btn-dart" data-darts="1">1</button>
-                <button class="btn btn-dart" data-darts="2">2</button>
-                <button class="btn btn-dart" data-darts="3">3</button>
+                <button class="btn btn-dart" data-darts="1">1<small>dart</small></button>
+                <button class="btn btn-dart" data-darts="2">2<small>darts</small></button>
+                <button class="btn btn-dart" data-darts="3">3<small>darts</small></button>
             </div>
             <button id="checkout-cancel-btn" class="btn btn-cancel">Cancel</button>
         </div>
@@ -100,12 +103,13 @@
     <!-- Selection Modal (Starting Player / Tie-Break) -->
     <div id="tiebreak-modal" class="modal">
         <div class="modal-content">
+            <div class="sheet-kicker" id="tiebreak-kicker"></div>
             <h2 id="tiebreak-title"></h2>
             <p id="tiebreak-message"></p>
             <div class="tiebreak-buttons">
-                <button class="btn btn-primary btn-tiebreak" id="tiebreak-p1"></button>
-                <button class="btn btn-primary btn-tiebreak" id="tiebreak-p2"></button>
-                <button class="btn btn-secondary btn-tiebreak" id="tiebreak-random" style="display: none;">Random</button>
+                <button class="btn btn-secondary btn-name btn-tiebreak" id="tiebreak-p1"></button>
+                <button class="btn btn-secondary btn-name btn-tiebreak" id="tiebreak-p2"></button>
+                <button class="btn btn-ghost btn-tiebreak" id="tiebreak-random" style="display: none;">Random</button>
             </div>
             <button id="tiebreak-cancel-btn" class="btn btn-cancel" style="display: none;">Cancel</button>
         </div>
@@ -114,7 +118,7 @@
     <!-- Config Modal (New Match) -->
     <div id="config-modal" class="modal">
         <div class="modal-content config-modal-content">
-            <h2>New Match</h2>
+            <h2>New match</h2>
             <div class="config-form-modal">
                 <div class="form-group">
                     <label for="player1-name">Player 1</label>
@@ -127,8 +131,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="starting-score">Starting Score</label>
-                    <select id="starting-score">
+                    <label>Starting score</label>
+                    <div class="chips" id="starting-score-chips"></div>
+                    <select id="starting-score" class="chip-source" aria-hidden="true" tabindex="-1">
                         <option value="101">101</option>
                         <option value="201">201</option>
                         <option value="301">301</option>
@@ -141,14 +146,13 @@
                         <option value="1001">1001</option>
                     </select>
                     <input type="number" id="starting-score-custom" min="2" max="1001" placeholder="2–1001" style="display: none;">
-                    <label style="margin-top: 6px; font-size: 12px; color: #888; font-weight: normal; cursor: pointer;">
-                        <input type="checkbox" id="starting-score-custom-toggle" style="margin-right: 4px;">
-                        Custom score
-                    </label>
+                    <input type="checkbox" id="starting-score-custom-toggle" class="chip-source" aria-hidden="true" tabindex="-1">
                 </div>
 
                 <div class="form-group">
-                    <label for="best-of">Best Of</label>
+                    <label>Best of</label>
+                    <div class="chips" id="best-of-chips"></div>
+                    <div class="select-wrap" id="best-of-wrap" hidden>
                     <select id="best-of">
                         <option value="1">1</option>
                         <option value="3" selected>3</option>
@@ -162,10 +166,12 @@
                         <option value="19">19</option>
                         <option value="21">21</option>
                     </select>
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="max-rounds">Max Rounds</label>
+                    <label for="max-rounds">Max rounds</label>
+                    <div class="select-wrap">
                     <select id="max-rounds">
                         <option value="7">7 (21 darts)</option>
                         <option value="8">8 (24 darts)</option>
@@ -183,32 +189,38 @@
                         <option value="20">20 (60 darts)</option>
                         <option value="100">Unlimited</option>
                     </select>
+                    </div>
                 </div>
 
             </div>
-            <button id="start-match-btn" class="btn btn-primary btn-large">Start Match</button>
+            <button id="start-match-btn" class="btn btn-primary btn-large">Start match</button>
             <button id="config-cancel-btn" class="btn btn-cancel">Cancel</button>
         </div>
     </div>
 
-    <!-- New Match Modal (shown via NEW button) -->
+    <!-- New Match Modal (shown via New) -->
     <div id="settings-modal" class="modal">
         <div class="modal-content">
-            <h2>New Match?</h2>
+            <h2>New match</h2>
             <p id="settings-modal-message">Current match will be lost.</p>
-            <button id="rematch-btn" class="btn btn-primary">Rematch</button>
-            <button id="new-match-btn" class="btn btn-secondary">New Match</button>
-            <button id="qr-mode-btn" class="btn btn-secondary">QR</button>
-            <button id="network-mode-btn" class="btn btn-secondary">Network</button>
+            <div class="btn-stack">
+                <button id="rematch-btn" class="btn btn-primary">Rematch<small id="rematch-detail"></small></button>
+                <button id="new-match-btn" class="btn btn-secondary">New match<small>New players or settings</small></button>
+            </div>
+            <div class="sheet-group">From the tournament</div>
+            <div class="btn-pair">
+                <button id="qr-mode-btn" class="btn btn-secondary">QR<small>Scan the match</small></button>
+                <button id="network-mode-btn" class="btn btn-secondary">Network<small>Pick a lane</small></button>
+            </div>
             <button id="settings-cancel-btn" class="btn btn-cancel">Cancel</button>
-            <p id="chalker-version" style="margin: 12px 0 0; font-size: 11px; color: #999; text-align: center;"></p>
+            <p id="chalker-version" class="sheet-version"></p>
         </div>
     </div>
 
     <!-- QR Scan Modal -->
     <div id="qr-scan-modal" class="modal">
         <div class="modal-content qr-scan-modal-content">
-            <h2>Scan Assignment QR</h2>
+            <h2>Scan the match QR</h2>
             <video id="qr-scan-video" class="qr-video" autoplay playsinline muted></video>
             <input type="file" id="qr-image-input" accept="image/*" capture="environment" style="display: none;">
             <label id="qr-image-label" for="qr-image-input" class="btn btn-primary btn-large" style="display: none; cursor: pointer; text-align: center;">Take Photo</label>
@@ -222,9 +234,10 @@
     <!-- QR Confirm Modal -->
     <div id="qr-confirm-modal" class="modal">
         <div class="modal-content">
-            <h2>Match Assignment</h2>
+            <div class="sheet-kicker">From the tournament</div>
+            <h2>Match assignment</h2>
             <div id="qr-confirm-details" class="qr-confirm-details"></div>
-            <button id="qr-confirm-start-btn" class="btn btn-primary btn-large">Start Match</button>
+            <button id="qr-confirm-start-btn" class="btn btn-primary btn-large">Start match</button>
             <button id="qr-confirm-cancel-btn" class="btn btn-cancel">Cancel</button>
         </div>
     </div>
@@ -232,11 +245,12 @@
     <!-- Network Mode Modal -->
     <div id="network-modal" class="modal">
         <div class="modal-content config-modal-content">
-            <h2>Network Mode</h2>
+            <h2>Network mode</h2>
             <p class="network-notice">Experimental preview &mdash; not yet functional. No licence required; this will be free to use.</p>
             <div class="config-form-modal">
                 <div class="form-group">
                     <label for="network-lane">Lane</label>
+                    <div class="select-wrap">
                     <select id="network-lane">
                         <option value="1">Lane 1</option>
                         <option value="2">Lane 2</option>
@@ -259,6 +273,7 @@
                         <option value="19">Lane 19</option>
                         <option value="20">Lane 20</option>
                     </select>
+                    </div>
                 </div>
             </div>
             <button id="network-start-btn" class="btn btn-primary btn-large">Start</button>
@@ -281,8 +296,10 @@
     <!-- History Screen -->
     <div id="history-screen" class="screen">
         <header class="history-header">
-            <button id="history-back-btn" class="btn-icon" aria-label="Back">←</button>
-            <h1>Match History</h1>
+            <div class="ck-head">
+                <button id="history-back-btn" class="btn-icon" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+                <h1>History</h1>
+            </div>
         </header>
         <div id="history-list" class="history-list">
             <!-- Populated by JavaScript -->
@@ -292,6 +309,7 @@
     <!-- Result QR Modal -->
     <div id="result-qr-modal" class="modal">
         <div class="modal-content">
+            <div class="sheet-kicker">Result QR</div>
             <h2 id="result-qr-title">Match Result QR</h2>
             <p id="result-qr-subtitle" class="qr-scan-hint"></p>
             <div id="result-qr-code" class="result-qr-code"></div>
@@ -303,75 +321,46 @@
     <!-- History Detail Screen -->
     <div id="history-detail-screen" class="screen">
         <header class="history-header">
-            <button id="history-detail-back-btn" class="btn-icon" aria-label="Back">←</button>
-            <h1>Match Details</h1>
+            <div class="ck-head">
+                <button id="history-detail-back-btn" class="btn-icon" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+                <h1>Match details</h1>
+            </div>
+            <div class="ck-vs">
+                <span id="detail-player1" class="detail-player"></span>
+                <span id="detail-score" class="detail-score"></span>
+                <span id="detail-player2" class="detail-player"></span>
+            </div>
+            <div id="detail-date" class="ck-meta"></div>
         </header>
         <div class="history-detail-content">
-            <div class="history-detail-header">
-                <div class="history-detail-players">
-                    <span id="detail-player1" class="detail-player"></span>
-                    <span class="detail-vs">vs</span>
-                    <span id="detail-player2" class="detail-player"></span>
-                </div>
-                <div id="detail-score" class="detail-score"></div>
-                <div id="detail-date" class="detail-date"></div>
-            </div>
-
-            <div class="history-detail-stats">
-                <h3>Match Statistics</h3>
-                <table class="stats-table">
-                    <thead>
-                        <tr>
-                            <th id="detail-stats-p1">P1</th>
-                            <th class="stat-label">Stat</th>
-                            <th id="detail-stats-p2">P2</th>
-                        </tr>
-                    </thead>
-                    <tbody id="detail-stats-body"></tbody>
-                </table>
-            </div>
-
+            <div class="stat-names"><span id="detail-stats-p1">P1</span><span id="detail-stats-p2">P2</span></div>
+            <div id="detail-stats-body" class="stat-groups"></div>
             <div class="history-detail-legs" id="detail-legs-container">
-                <!-- Leg tables populated by JavaScript -->
+                <!-- Leg scoresheets populated by JavaScript -->
             </div>
-            <div class="end-buttons" id="history-detail-actions">
-                <button id="history-detail-qr-btn" class="btn btn-secondary" style="display:none">Result QR</button>
-            </div>
+        </div>
+        <div class="end-buttons" id="history-detail-actions">
+            <button id="history-detail-qr-btn" class="btn btn-primary btn-full" style="display:none">Result QR</button>
         </div>
     </div>
 
     <!-- End-of-Match Screen -->
     <div id="end-screen" class="screen">
         <header class="history-header">
-            <button id="end-back-btn" class="btn-icon" aria-label="Back">←</button>
-            <h1>Match Complete</h1>
+            <div class="ck-head">
+                <button id="end-back-btn" class="btn-icon" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+                <h1>Match complete</h1>
+            </div>
+            <div class="ck-vs">
+                <span id="winner-name" class="detail-player"></span>
+                <span id="final-score" class="detail-score"></span>
+                <span id="loser-name" class="detail-player"></span>
+            </div>
+            <div id="end-match-info" class="ck-meta"></div>
         </header>
-
         <div class="history-detail-content">
-            <div class="history-detail-header">
-                <div class="history-detail-players">
-                    <span id="winner-name" class="detail-player"></span>
-                    <span class="detail-vs">vs</span>
-                    <span id="loser-name" class="detail-player"></span>
-                </div>
-                <div id="final-score" class="detail-score"></div>
-                <div id="end-match-info" class="detail-date"></div>
-            </div>
-
-            <div class="history-detail-stats">
-                <h3>Match Statistics</h3>
-                <table class="stats-table">
-                    <thead>
-                        <tr>
-                            <th id="stats-player1">P1</th>
-                            <th class="stat-label">Stat</th>
-                            <th id="stats-player2">P2</th>
-                        </tr>
-                    </thead>
-                    <tbody id="end-stats-body"></tbody>
-                </table>
-            </div>
-
+            <div class="stat-names"><span id="stats-player1">P1</span><span id="stats-player2">P2</span></div>
+            <div id="end-stats-body" class="stat-groups"></div>
             <div class="history-detail-legs" id="end-legs-container">
                 <!-- Leg scoresheets populated by JavaScript -->
             </div>
@@ -385,34 +374,20 @@
     <!-- Live Stats Screen -->
     <div id="stats-screen" class="screen">
         <header class="history-header">
-            <button id="stats-back-btn" class="btn-icon" aria-label="Back">←</button>
-            <h1>Live Stats</h1>
+            <div class="ck-head">
+                <button id="stats-back-btn" class="btn-icon" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+                <h1>Live stats</h1>
+            </div>
+            <div class="ck-vs">
+                <span id="stats-player1-name" class="detail-player"></span>
+                <span id="stats-live-score" class="detail-score"></span>
+                <span id="stats-player2-name" class="detail-player"></span>
+            </div>
+            <div id="stats-match-info" class="ck-meta"></div>
         </header>
         <div class="history-detail-content">
-            <div class="history-detail-header">
-                <div class="history-detail-players">
-                    <span id="stats-player1-name" class="detail-player"></span>
-                    <span class="detail-vs">vs</span>
-                    <span id="stats-player2-name" class="detail-player"></span>
-                </div>
-                <div id="stats-live-score" class="detail-score"></div>
-                <div id="stats-match-info" class="detail-date"></div>
-            </div>
-
-            <div class="history-detail-stats">
-                <h3>Match Statistics</h3>
-                <table class="stats-table">
-                    <thead>
-                        <tr>
-                            <th id="stats-header-p1">P1</th>
-                            <th class="stat-label">Stat</th>
-                            <th id="stats-header-p2">P2</th>
-                        </tr>
-                    </thead>
-                    <tbody id="stats-stats-body"></tbody>
-                </table>
-            </div>
-
+            <div class="stat-names"><span id="stats-header-p1">P1</span><span id="stats-header-p2">P2</span></div>
+            <div id="stats-stats-body" class="stat-groups"></div>
             <div class="history-detail-legs" id="stats-legs-container">
                 <!-- Leg scoresheets populated by JavaScript -->
             </div>
@@ -424,7 +399,7 @@
     <script src="js/qr-scanner.umd.min.js"></script>
     <script src="js/db.js"></script>
     <script src="js/newton-integrity.js"></script>
-    <script src="js/chalker.js?v=37"></script>
+    <script src="js/chalker.js?v=38"></script>
     <!-- Optional network client. Separately licensed (see ../licensed/LICENSE.md) and
          may be absent; the Chalker works fully without it. -->
     <script src="../licensed/js/network-chalker.js?v=1"></script>

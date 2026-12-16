@@ -3,7 +3,7 @@
  * Provides offline caching for PWA functionality
  */
 
-const CACHE_NAME = 'chalker-v134';
+const CACHE_NAME = 'chalker-v135';
 
 // Files to cache for offline use
 const CACHE_FILES = [
@@ -18,8 +18,8 @@ const CACHE_FILES = [
   './js/qr-scanner-worker.min.js',
   './qr-scanner-worker.min.js',
   './styles/chalker.css',
-  './fonts/Manrope-VariableFont_wght.ttf',
-  './fonts/CascadiaCode-VariableFont_wght.ttf',
+  './fonts/Inter-VariableFont_opsz,wght.ttf',
+  './fonts/Insignia-Regular.otf',
   './images/icon-192.png',
   './images/icon-512.png',
   './manifest.json'

@@ -16,11 +16,11 @@ Once installed, Chalker works **completely offline** with no internet required.
 
 ## Features
 
-### Always-On Chalkboard
-- Traditional darts chalkboard layout
-- Large touch targets for fast score entry
-- Ton scores (100+) displayed with ring styling
-- 180s highlighted in green
+### Scoreboard and Chalkboard
+- A scoreboard band with both players: the thrower's card lit, each with the match average and legs won
+- Traditional darts chalkboard layout, readable from the oche
+- Tons circled, the colour climbing with the score: 100 a dark ring, 140 a gold ring, 180 a solid red circle
+- A compact keypad with large touch targets for the person scoring
 
 ### Crash-Proof Persistence
 - Match survives page reload, app restart, or phone reboot
@@ -28,9 +28,8 @@ Once installed, Chalker works **completely offline** with no internet required.
 - Full match history stored locally (up to 1000 matches)
 
 ### Flexible Match Setup
-- Starting scores: 101 to 1001
-- Best-of format: 1 to 9 legs
-- Double-in option
+- Starting scores: 101 to 1001, or a custom score
+- Best-of format: 1 to 21 legs
 - Configurable max rounds with tiebreak
 
 ### Score Editing
@@ -47,17 +46,17 @@ Once installed, Chalker works **completely offline** with no internet required.
 
 ### Visual Cues
 - Tiebreak warning gradient on final rounds
-- Active player highlighting
+- Active player highlighting, and a "1st" tag for who started the leg
 - Checkout prompts with dart count
 
 ## Quick Start
 
-1. Tap **NEW** to configure a match
+1. Tap **New** (top left) to configure a match
 2. Enter player names and settings
 3. Start scoring - tap numbers, then **OK**
 4. On checkout, select darts used
-5. View stats anytime with **STATS**
-6. Browse past matches with **HISTORY**
+5. View stats anytime with **Stats** (top right)
+6. Browse past matches with **History** (top right)
 
 ## Technical
 

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalker redesign</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('../../fonts/Inter-VariableFont_opsz,wght.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Insignia'; src: url('../../fonts/Insignia-Regular.otf') format('opentype'); font-display: swap; }
+
+/* ── Tokens: the Tournament Manager's family (css/design-tokens.css), plus the Chalker's own ── */
+:root {
+  --ink: #111827; --ink-2: #374151; --muted: #6b7280; --faint: #a8a29e;
+  --bg: #fbfaf8; --surface: #fff; --inset: #f1f0ee; --spine: #f6f5f2;
+  --line: #ecebe8; --line-2: #e2e0dc; --key-edge: #d6d3d1;
+  --band: #17191f; --band-2: #232731; --band-ink: #f9fafb; --band-muted: #9aa0ab;
+  --accent: #ff6b35; --accent-ink: #9a3412;
+  --ton: #ffe7dc; --ton-ink: #9a3412;
+  --ton140: #ffc9ad; --ton140-ink: #7c2d12;
+  --max: #166534; --max-ink: #fff;
+  --ok: #166534;
+  --dark-btn: #1f2937;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --display: 'Insignia', var(--sans);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e4e0d9; color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+
+/* ── The page around the mockups ── */
+.page { max-width: 1400px; margin: 0 auto; padding: 32px 24px 64px; }
+.page h1 { font-family: var(--display); font-weight: 400; font-size: 36px; margin: 0 0 6px; }
+.page .lead { color: var(--ink-2); max-width: 760px; margin: 0 0 24px; }
+.notes { background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; padding: 18px 22px; max-width: 980px; margin: 0 0 32px; }
+.notes h2 { font-size: 15px; margin: 0 0 8px; }
+.notes ol { margin: 0; padding-left: 20px; }
+.notes li { margin: 0 0 6px; }
+.notes li b { color: var(--ink); }
+.notes .opt { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--accent-ink); background: var(--ton); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.shot { display: flex; flex-direction: column; gap: 10px; }
+.shot > p { margin: 0; font-size: 13px; color: var(--ink-2); max-width: 400px; }
+.shot > p b { color: var(--ink); }
+.device { background: #0b0c0f; border-radius: 34px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.22); }
+.device.tab { border-radius: 28px; padding: 18px; }
+
+/* ═════════════ The Chalker ═════════════ */
+.ck { position: relative; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; border-radius: 22px; font-variant-numeric: tabular-nums; }
+.tab .ck { width: 820px; height: 1180px; border-radius: 14px;
+  --bar-h: 60px; --pad-x: 20px; --name: 30px; --score: 132px; --avg: 17px; --legs: 38px; --card-pad: 18px 22px 16px;
+  --th: 13px; --row-h: 62px; --scored: 30px; --togo: 38px; --darts: 25px;
+  --key-h: 60px; --key-gap: 9px; --key-font: 32px; --pad-pad: 12px 20px 16px; }
+.ph .ck { width: 390px; height: 844px;
+  --bar-h: 50px; --pad-x: 12px; --name: 19px; --score: 66px; --avg: 12.5px; --legs: 22px; --card-pad: 8px 10px 8px;
+  --th: 11px; --row-h: 46px; --scored: 21px; --togo: 25px; --darts: 17px;
+  --key-h: 54px; --key-gap: 7px; --key-font: 27px; --pad-pad: 9px 12px 24px; }
+
+/* The scoreboard band: actions, the two players, the match line */
+.ck-band { background: var(--band); color: var(--band-ink); padding: 0 var(--pad-x) 12px; flex: none; }
+.ck-bar { height: var(--bar-h); display: flex; align-items: center; gap: 8px; }
+.ck-bar .grow { flex: 1; }
+/* tablet: the leg exactly in the middle, over the gap between the cards, whatever the buttons measure */
+.tab .ck-bar { position: relative; }
+.tab .ck-leg { position: absolute; left: 50%; transform: translateX(-50%); font-size: 23px; color: #b4b9c2; }
+.tab .ck-leg b { font-weight: 700; }
+.ck-act { display: inline-flex; align-items: center; gap: 7px; height: calc(var(--bar-h) - 16px); padding: 0 14px; border-radius: 999px; border: 1px solid #343a46; background: transparent; color: var(--band-ink); font: 600 calc(var(--avg) + 1px)/1 var(--sans); }
+.ck-act svg { width: 1.15em; height: 1.15em; }
+.ph .ck-act { padding: 0 11px; }
+.ck-leg { font-size: var(--avg); color: var(--band-muted); font-weight: 500; letter-spacing: .01em; }
+.ck-leg b { color: var(--band-ink); font-weight: 600; }
+
+.ck-players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ck-card { position: relative; background: var(--band-2); border: 2px solid transparent; border-radius: 14px; padding: var(--card-pad); overflow: hidden; min-width: 0; }
+.ck-card.on { background: #2c313d; border-color: var(--accent); box-shadow: 0 0 22px rgba(255,107,53,.22); }
+.ck-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ck-name { font-family: var(--display); font-size: var(--name); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; color: var(--band-muted); }
+.ck-card.on .ck-name { color: var(--band-ink); }
+.ck-dart { flex: none; width: calc(var(--name) * .9); height: calc(var(--name) * .9); color: var(--accent); visibility: hidden; }
+.ck-card.on .ck-dart { visibility: visible; }
+/* who started the leg (today: the name in green) */
+.ck-first { flex: none; font: 700 calc(var(--avg) - 1px)/1 var(--sans); color: var(--band-ink); border: 1.5px solid #5b6270; border-radius: 6px; padding: 3px 5px 2px; letter-spacing: .02em; }
+.ck-legs { display: flex; gap: 6px; flex: none; }
+/* legs won: a scoreboard counter, works for any best of */
+.ck-legsn { flex: none; display: inline-flex; align-items: baseline; gap: 8px; }
+.ck-legsn small { font-size: calc(var(--avg) - 2px); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--band-muted); }
+.ck-legsn b { min-width: calc(var(--legs) * 1.3); height: calc(var(--legs) * 1.3); padding: 0 6px; border-radius: 10px; line-height: 1; background: #3a404d; color: #fff; font-size: var(--legs); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.ck-card.on .ck-legsn b { background: #474e5c; }
+.ck-legs i { width: calc(var(--avg) * .85); height: calc(var(--avg) * .85); border-radius: 50%; border: 2px solid #4b5261; }
+.ck-legs i.won { background: var(--accent); border-color: var(--accent); }
+.ck-score { font-weight: 800; font-size: var(--score); line-height: .95; letter-spacing: -.03em; margin: 6px 0 4px; color: rgba(249,250,251,.42); }
+.ck-card.on .ck-score { color: #fff; }
+.ck-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ck-avg { font-size: var(--avg); color: var(--band-muted); }
+.ck-avg b { color: var(--band-ink); font-weight: 600; }
+.ck-meta { text-align: center; font-size: var(--avg); color: var(--band-muted); padding-top: 10px; }
+.ck-meta span + span::before { content: '·'; margin: 0 8px; color: #4b5261; }
+
+/* The chalkboard: the traditional five columns, quieter */
+.ck-board { flex: 1; min-height: 0; background: var(--surface); overflow: hidden; }
+.ck-board table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ck-board col.d { width: 13%; }
+.ck-board th { height: calc(var(--th) * 2.6); font-size: var(--th); font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; border-bottom: 1px solid var(--line-2); }
+.ck-board th.d { background: var(--spine); }
+.ck-board td { height: var(--row-h); text-align: center; border-bottom: 1px solid var(--line); padding: 0; }
+.ck-board td.s { font-size: var(--scored); font-weight: 500; color: var(--muted); }
+.ck-board td.g { font-size: var(--togo); font-weight: 700; color: var(--ink); }
+.ck-board td.d { background: var(--spine); font-size: var(--darts); font-weight: 700; color: var(--ink-2); }
+.ck-board td.g.l { border-right: 0; }
+.ck-board tr.empty td { border-bottom-color: #f4f3f1; }
+.ck-board tr.empty td.d { color: #c4c0ba; font-weight: 600; }
+/* Tons: the cell is coloured, nothing drawn inside it */
+.ck-board td.t100 { background: var(--ton); color: var(--ton-ink); font-weight: 700; }
+.ck-board td.t140 { background: var(--ton140); color: var(--ton140-ink); font-weight: 800; }
+.ck-board td.t180 { background: var(--max); color: var(--max-ink); font-weight: 800; }
+/* Option B: one circle around every ton (100, 140 and 180 alike). The ring belongs to the cell, not
+   to the number: a fixed ellipse centred in the cell, so it never wraps, clips or changes the row. */
+.ring .ck-board td.t100, .ring .ck-board td.t140, .ring .ck-board td.t180 { background: none; color: var(--ink); font-weight: 700; position: relative; isolation: isolate; }
+.ring .ck-board td.t100::before, .ring .ck-board td.t140::before, .ring .ck-board td.t180::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 2.75em; height: 1.5em; transform: translate(-50%, -50%);
+  border: 2px solid var(--ink-2); border-radius: 50%; pointer-events: none; }
+.tab .ring .ck-board td.t100::before, .tab .ring .ck-board td.t140::before, .tab .ring .ck-board td.t180::before,
+.ring .tab .ck-board td.t100::before, .ring .tab .ck-board td.t140::before, .ring .tab .ck-board td.t180::before,
+.tab.ring .ck-board td.t100::before, .tab.ring .ck-board td.t140::before, .tab.ring .ck-board td.t180::before { border-width: 2.5px; }
+/* The same circle, climbing with the score. C1, rising orange: 100 dark ring, 140 orange ring,
+   180 solid orange with white figures (the only filled circle on the board). */
+.ringc .ck-board td.t140 { color: #c2410c; }
+.ringc .ck-board td.t140::before { border-color: #ea580c; }
+.ringc .ck-board td.t180 { color: #fff; }
+.ringc .ck-board td.t180::before { border-color: #ea580c; background: #ea580c; z-index: -1; }
+.ck-board td.t180::before { z-index: -1; }
+/* C2, warm ladder: 100 dark ring, 140 amber ring, 180 solid deep red-orange */
+.ringc2 .ck-board td.t140 { color: #854d0e; }
+.ringc2 .ck-board td.t140::before { border-color: #ca8a04; }
+.ringc2 .ck-board td.t180::before { border-color: #c81e1e; background: #c81e1e; }
+/* The score being typed, in its own cell */
+.ck-board td.typing { background: #fff8f4; box-shadow: inset 0 0 0 3px var(--accent); color: var(--ink); font-weight: 700; }
+.ck-board td.typing::after { content: ''; display: inline-block; width: 3px; height: .9em; margin-left: 3px; vertical-align: -.08em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.ck-board td.co { color: var(--ok); font-weight: 700; font-size: calc(var(--scored) * .8); }
+
+/* The keypad */
+.ck-pad { flex: none; background: var(--inset); border-top: 1px solid var(--line-2); padding: var(--pad-pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--key-gap); }
+.key { height: var(--key-h); border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 2px 0 var(--key-edge); color: var(--ink); font: 600 var(--key-font)/1 var(--sans); display: flex; align-items: center; justify-content: center; }
+.key.del { background: #e7e5e1; border-color: #d6d3d1; box-shadow: 0 2px 0 #c4c0ba; color: var(--ink); }
+.key.del svg { width: 1.22em; height: 1.05em; }
+.key.ok { background: var(--dark-btn); border-color: var(--dark-btn); box-shadow: 0 2px 0 #000; color: #fff; font-weight: 700; font-size: calc(var(--key-font) * .78); letter-spacing: .04em; }
+.key.pressed { background: #fff3ec; border-color: var(--accent); box-shadow: 0 0 0 var(--key-edge); transform: translateY(2px); }
+
+/* Sheet (checkout) */
+.ck-dim { position: absolute; inset: 0; background: rgba(17,24,39,.55); }
+.ck-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 22px 22px 0 0; padding: 10px 20px 30px; box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+.ck-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 0 auto 16px; }
+.ck-sheet .k { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ok); }
+.ck-sheet h3 { font-family: var(--display); font-weight: 400; font-size: 28px; margin: 2px 0 2px; }
+.ck-sheet p { margin: 0 0 18px; color: var(--muted); }
+.ck-darts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.ck-darts .key { flex-direction: column; gap: 4px; height: 86px; font-size: 34px; }
+.ck-darts .key small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.ck-darts .key.ok small { color: #cbd5e1; }
+.ck-cancel { width: 100%; height: 48px; border: 0; background: transparent; color: var(--ink-2); font: 600 16px var(--sans); }
+
+/* Stats screen */
+.ck-head { display: flex; align-items: center; gap: 10px; height: 54px; }
+.ck-back { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #343a46; background: transparent; color: var(--band-ink); display: grid; place-items: center; }
+.ck-back svg { width: 18px; height: 18px; }
+.ck-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; }
+.ck-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 2px 6px; }
+.ck-vs .n { font-family: var(--display); font-size: 20px; line-height: 1.15; }
+.ck-vs .n:last-child { text-align: right; color: var(--band-muted); }
+.ck-vs .sc { font-weight: 800; font-size: 44px; letter-spacing: -.02em; }
+.ck-vs .sc em { font-style: normal; color: #4b5261; margin: 0 6px; }
+.ck-body { flex: 1; overflow: hidden; padding: 14px 12px; }
+.ck-sec { background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+.ck-sec h4 { margin: 0; padding: 10px 14px 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.ck-stat { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr); align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 17px; }
+.ck-stat span { color: var(--muted); line-height: 1.2; justify-self: start; }
+.ck-stat span:last-child { justify-self: end; }
+.ck-stat span.best { color: var(--ink); font-weight: 700; padding-right: 14px; background: radial-gradient(circle, var(--accent) 3px, transparent 3.6px) no-repeat right center / 8px 8px; }
+.ck-stat span:last-child.best { padding: 0 0 0 14px; background-position: left center; }
+.ck-stat label { text-align: center; white-space: nowrap; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+
+/* The tons switch and the side-by-side boards */
+.switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; padding: 3px; margin: 0 0 20px; }
+.switch button { border: 0; background: transparent; border-radius: 999px; padding: 8px 16px; font: 600 14px var(--sans); color: var(--ink-2); cursor: pointer; }
+.switch button.on { background: var(--dark-btn); color: #fff; }
+.compare { display: flex; flex-wrap: wrap; gap: 24px; margin: 0 0 40px; }
+.compare figure { margin: 0; }
+.compare figcaption { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+.compare figcaption b { color: var(--ink); }
+.compare .board-only { width: 520px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+.compare .ck { width: 520px; height: auto; border-radius: 14px; }
+h2.sec { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 8px 0 6px; }
+p.sec { margin: 0 0 14px; color: var(--ink-2); max-width: 760px; }
+/* ── Dialogs: buttons, setup form, scoresheets, history ── */
+.ck .btn { width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 2px 0 var(--key-edge); color: var(--ink); font: 600 17px/1.15 var(--sans); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 14px; }
+.ck .btn small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.ck .btn.dark { background: var(--dark-btn); border-color: var(--dark-btn); box-shadow: 0 2px 0 #000; color: #fff; }
+.ck .btn.dark small { color: #cbd5e1; }
+.ck .btn.ghost { box-shadow: none; background: transparent; }
+.ck .btn.name { font-family: var(--display); font-weight: 400; font-size: 22px; min-height: 70px; }
+.ck .btns { display: grid; gap: 10px; }
+.ck .btns.two { grid-template-columns: 1fr 1fr; }
+.ck .grp { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin: 16px 0 8px; }
+.ck-sheet .k.ink { color: var(--accent-ink); }
+
+.ck-form { flex: 1; overflow: hidden; padding: 6px 16px 0; }
+.fld { margin: 0 0 14px; }
+.fld > label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 6px; }
+.fld input[type=text] { width: 100%; height: 50px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 14px; font: 500 17px var(--sans); color: var(--ink); }
+.fld input.focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,107,53,.18); }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { min-width: 58px; height: 42px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface); font: 600 16px var(--sans); color: var(--ink); }
+.chip.on { background: var(--dark-btn); border-color: var(--dark-btn); color: #fff; }
+.chip.more { color: var(--muted); font-weight: 500; }
+.sel { position: relative; }
+.sel select { width: 100%; height: 50px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 40px 0 14px; font: 500 17px var(--sans); color: var(--ink); appearance: none; -webkit-appearance: none; }
+.sel::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.ck-foot-bar { flex: none; padding: 12px 16px 26px; background: var(--bg); border-top: 1px solid var(--line-2); display: grid; gap: 8px; }
+
+.ck-vs .win { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); display: block; margin-bottom: 2px; font-family: var(--sans); }
+.leg { background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+.leg-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line-2); }
+.leg-h b { font-size: 15px; }
+.leg-h .who { color: var(--ink-2); font-size: 14px; flex: 1; }
+.leg-h .sc { font-weight: 700; font-size: 15px; }
+.badge { font-size: 11.5px; font-weight: 700; color: var(--accent-ink); background: var(--ton); border-radius: 999px; padding: 2px 8px; }
+.leg .ck-board { --row-h: 34px; --scored: 16px; --togo: 18px; --darts: 13px; --th: 10px; }
+.leg .ck-board td.co { color: var(--ok); font-weight: 700; }
+
+.hist { flex: 1; overflow: hidden; padding: 6px 12px; }
+.hist .day { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin: 12px 4px 8px; }
+.hm { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.hm .names { font-size: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm .names b { color: var(--ink); font-weight: 700; }
+.hm .res { grid-row: span 2; font-weight: 800; font-size: 26px; letter-spacing: -.02em; }
+.hm .meta { font-size: 13px; color: var(--muted); }
+.hm .meta .live { color: var(--accent-ink); font-weight: 600; }
+
+/* Before, for comparison */
+.before { font-size: 13px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Chalker, redesigned</h1>
+  <p class="lead">Mockup only, nothing in the Chalker has changed. The same match in every frame: Anna Lindqvist v Johan Berg, 501, best of 3, Lane 3. Anna won leg 1; in leg 2 she has 135 left and is typing 60. The tablet is at real size (820 × 1180, an iPad in portrait), the phone at 390 × 844.</p>
+
+  <div class="notes">
+    <h2>What changes, and why</h2>
+    <ol>
+      <li><b>A scoreboard, not a header.</b> A dark band with the two players as cards. The thrower's card lights up: a solid orange border, a soft glow, and the score in white; the other player's score steps back. Today the only sign is a pale green tint.</li>
+      <li><b>Who started the leg</b> gets a small "1st" tag after the name (today the name turns green). The turn itself is the orange border; the two never mix.</li>
+      <li><b>Names in Insignia, in normal case,</b> the club's face from the Tournament Manager and the website. A long name ends in "…" instead of wrapping onto two lines.</li>
+      <li><b>Legs won as a counter</b> at the foot of each card ("Legs 1" against "Legs 0"), as on a TV scoreboard: the match score reads from across the room, and it works for any best of (dots would need 11 at best of 21). Replaces the "0 – 0" in mono.</li>
+      <li><b>NEW, HISTORY and STATS move to the top bar,</b> away from the digits, so a slip from 1 can never land on NEW in the middle of a match.</li>
+      <li><b>Tons: C2, the warm ladder</b> (chosen 2026-12-16 for its contrast). The same circle for every ton, the colour climbing with the score: 100 a dark ring, 140 a gold ring, 180 a solid red circle with white figures, the only filled one on the board. The circle is drawn by the cell, not around the number: a fixed ellipse centred in the cell, so it can't wrap, clip or make the row taller. Tried and left: A, coloured cells (too busy); B, all dark (no levels); C, dark/orange/green (green too close to black, orange 140 shouting loudest); C1, rising orange (orange is the "your turn" colour).</li>
+      <li><b>A quieter chalkboard,</b> same five columns: hairlines instead of a grid, To go bold and dark, Scored lighter, the darts count as a light spine down the middle that runs on below the last visit (where the tiebreak rounds keep their warning shading).</li>
+      <li><b>The score being typed</b> stays in its own cell, as on a real chalkboard, but framed in orange with a caret.</li>
+      <li><b>A real keypad:</b> large Inter digits on white keys with a little depth, a pressed state you can feel (the key under your finger turns light orange and sinks 2px, then springs back), delete as a grey function key with a bold ⌫, and OK as the one dark button.</li>
+      <li><b>Sheets and screens in the same family:</b> the checkout question as a sheet from the bottom, with big 1 / 2 / 3 buttons; Stats, Match Complete and History detail as the scoreboard band over grouped, readable rows, the better value marked.</li>
+      <li><b>The three-dart average on each card</b> (agreed 2026-12-16). The Chalker already works it out for Stats; the card shows it live, for the match so far.</li>
+    </ol>
+  </div>
+
+  <h2 class="sec">Tons: B, C1 or C2</h2>
+  <p class="sec">The same board at tablet size, four tons in it (100, 140, 180, 100).</p>
+  <div class="compare">
+    <figure><figcaption><b>B, circles.</b> One dark circle for every ton.</figcaption><div class="tab board-only ring" id="cmpB"></div></figure>
+    <figure><figcaption><b>C1, rising orange.</b> 100 dark, 140 orange, 180 solid orange.</figcaption><div class="tab board-only ring ringc" id="cmpC"></div></figure>
+    <figure><figcaption><b>C2, warm ladder (chosen).</b> 100 dark, 140 gold, 180 solid red.</figcaption><div class="tab board-only ring ringc ringc2" id="cmpA"></div></figure>
+  </div>
+
+  <div class="switch" role="group" aria-label="Tons">
+    <button type="button" data-t="ring ringc ringc2" class="on">C2, warm ladder</button>
+    <button type="button" data-t="ring ringc">C1, rising orange</button>
+    <button type="button" data-t="ring">B, circles</button>
+    <button type="button" data-t="cells">A, coloured cells</button>
+  </div>
+  <div class="row ring ringc ringc2" id="frames">
+    <!-- ═══ Tablet ═══ -->
+    <div class="shot">
+      <p><b>Tablet, scoring.</b> Anna to throw, typing 60.</p>
+      <div class="device tab"><div class="ck">
+        <div class="ck-band">
+          <div class="ck-bar">
+            <button class="ck-act"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>New</button>
+            <div class="grow"></div>
+            <span class="ck-leg"><b>Leg 2</b> of 3</span>
+            <div class="grow"></div>
+            <button class="ck-act"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Stats</button>
+            <button class="ck-act"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6v4l3 2"/><circle cx="10" cy="10" r="7"/></svg>History</button>
+          </div>
+          <div class="ck-players">
+            <div class="ck-card on">
+              <div class="ck-who"><span class="ck-name">Anna Lindqvist</span></div>
+              <div class="ck-score">135</div>
+              <div class="ck-foot"><span class="ck-avg">Avg <b>91.5</b></span><span class="ck-legsn"><small>Legs</small><b>1</b></span></div>
+            </div>
+            <div class="ck-card">
+              <div class="ck-who"><span class="ck-name">Johan Berg</span><span class="ck-first" title="Started this leg">1st</span></div>
+              <div class="ck-score">90</div>
+              <div class="ck-foot"><span class="ck-avg">Avg <b>82.2</b></span><span class="ck-legsn"><small>Legs</small><b>0</b></span></div>
+            </div>
+          </div>
+          <div class="ck-meta"><span>Lane 3</span><span>Ref: Maria Ek</span></div>
+        </div>
+        <div class="ck-board">
+          <table>
+            <colgroup><col><col><col class="d"><col><col></colgroup>
+            <thead><tr><th>Scored</th><th>To go</th><th class="d">Darts</th><th>Scored</th><th>To go</th></tr></thead>
+            <tbody>
+              <tr><td class="s">45</td><td class="g">456</td><td class="d">3</td><td class="s">85</td><td class="g">416</td></tr>
+              <tr><td class="s t100">100</td><td class="g">356</td><td class="d">6</td><td class="s t140">140</td><td class="g">276</td></tr>
+              <tr><td class="s t180">180</td><td class="g">176</td><td class="d">9</td><td class="s">60</td><td class="g">216</td></tr>
+              <tr><td class="s">41</td><td class="g">135</td><td class="d">12</td><td class="s t100">100</td><td class="g">116</td></tr>
+              <tr><td class="s typing">60</td><td class="g"></td><td class="d">15</td><td class="s">26</td><td class="g">90</td></tr>
+              <tr class="empty"><td></td><td></td><td class="d">18</td><td></td><td></td></tr>
+              <tr class="empty"><td></td><td></td><td class="d">21</td><td></td><td></td></tr>
+              <tr class="empty"><td></td><td></td><td class="d">24</td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ck-pad">
+          <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+          <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+          <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+          <button class="key del" aria-label="Delete"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 5h15A1.5 1.5 0 0 1 26 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15L2.5 12z"/><path d="M14.75 10l4 4M18.75 10l-4 4"/></svg></button>
+          <button class="key">0</button>
+          <button class="key ok">OK</button>
+        </div>
+      </div></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:40px">
+      <!-- ═══ Phone, scoring ═══ -->
+      <div class="shot">
+        <p><b>Phone, scoring.</b> The same screen, the same rules. A long name shortens with "…" rather than wrapping.</p>
+        <div class="device ph"><div class="ck">
+          <div class="ck-band">
+            <div class="ck-bar">
+              <button class="ck-act"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>New</button>
+              <div class="grow"></div>
+              <span class="ck-leg"><b>Leg 2</b> of 3</span>
+              <div class="grow"></div>
+              <button class="ck-act" aria-label="Stats"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Stats</button>
+              <button class="ck-act" aria-label="History"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6v4l3 2"/><circle cx="10" cy="10" r="7"/></svg>History</button>
+            </div>
+            <div class="ck-players">
+              <div class="ck-card on">
+                <div class="ck-who"><span class="ck-name">Anna Lindqvist</span></div>
+              <div class="ck-score">135</div>
+              <div class="ck-foot"><span class="ck-avg">Avg <b>91.5</b></span><span class="ck-legsn"><small>Legs</small><b>1</b></span></div>
+              </div>
+              <div class="ck-card">
+                <div class="ck-who"><span class="ck-name">Johan Berg</span><span class="ck-first" title="Started this leg">1st</span></div>
+              <div class="ck-score">90</div>
+              <div class="ck-foot"><span class="ck-avg">Avg <b>82.2</b></span><span class="ck-legsn"><small>Legs</small><b>0</b></span></div>
+              </div>
+            </div>
+            <div class="ck-meta"><span>Lane 3</span><span>Ref: Maria Ek</span></div>
+          </div>
+          <div class="ck-board">
+            <table>
+              <colgroup><col><col><col class="d"><col><col></colgroup>
+              <thead><tr><th>Scored</th><th>To go</th><th class="d">Darts</th><th>Scored</th><th>To go</th></tr></thead>
+              <tbody>
+                <tr><td class="s">45</td><td class="g">456</td><td class="d">3</td><td class="s">85</td><td class="g">416</td></tr>
+                <tr><td class="s t100">100</td><td class="g">356</td><td class="d">6</td><td class="s t140">140</td><td class="g">276</td></tr>
+                <tr><td class="s t180">180</td><td class="g">176</td><td class="d">9</td><td class="s">60</td><td class="g">216</td></tr>
+                <tr><td class="s">41</td><td class="g">135</td><td class="d">12</td><td class="s t100">100</td><td class="g">116</td></tr>
+                <tr><td class="s typing">60</td><td class="g"></td><td class="d">15</td><td class="s">26</td><td class="g">90</td></tr>
+                <tr class="empty"><td></td><td></td><td class="d">18</td><td></td><td></td></tr>
+                <tr class="empty"><td></td><td></td><td class="d">21</td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ck-pad">
+            <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+            <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+            <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+            <button class="key del" aria-label="Delete"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 5h15A1.5 1.5 0 0 1 26 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15L2.5 12z"/><path d="M14.75 10l4 4M18.75 10l-4 4"/></svg></button>
+            <button class="key">0</button>
+            <button class="key ok">OK</button>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ═══ Phone, checkout ═══ -->
+    <div class="shot">
+      <p><b>Checkout.</b> Johan takes out 90: the question comes up from the bottom, over the board, with three big answers.</p>
+      <div class="device ph"><div class="ck">
+        <div class="ck-band">
+          <div class="ck-bar">
+            <button class="ck-act"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>New</button>
+            <div class="grow"></div><span class="ck-leg"><b>Leg 2</b> of 3</span><div class="grow"></div>
+            <button class="ck-act"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Stats</button>
+            <button class="ck-act"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6v4l3 2"/><circle cx="10" cy="10" r="7"/></svg>History</button>
+          </div>
+          <div class="ck-players">
+            <div class="ck-card"><div class="ck-who"><span class="ck-name">Anna Lindqvist</span></div><div class="ck-score">75</div><div class="ck-foot"><span class="ck-avg">Avg <b>85.2</b></span><span class="ck-legsn"><small>Legs</small><b>1</b></span></div></div>
+            <div class="ck-card on"><div class="ck-who"><span class="ck-name">Johan Berg</span><span class="ck-first" title="Started this leg">1st</span></div><div class="ck-score">90</div><div class="ck-foot"><span class="ck-avg">Avg <b>82.2</b></span><span class="ck-legsn"><small>Legs</small><b>0</b></span></div></div>
+          </div>
+          <div class="ck-meta"><span>Lane 3</span><span>Ref: Maria Ek</span></div>
+        </div>
+        <div class="ck-board">
+          <table>
+            <colgroup><col><col><col class="d"><col><col></colgroup>
+            <thead><tr><th>Scored</th><th>To go</th><th class="d">Darts</th><th>Scored</th><th>To go</th></tr></thead>
+            <tbody>
+              <tr><td class="s">45</td><td class="g">456</td><td class="d">3</td><td class="s">85</td><td class="g">416</td></tr>
+              <tr><td class="s t100">100</td><td class="g">356</td><td class="d">6</td><td class="s t140">140</td><td class="g">276</td></tr>
+              <tr><td class="s t180">180</td><td class="g">176</td><td class="d">9</td><td class="s">60</td><td class="g">216</td></tr>
+              <tr><td class="s">41</td><td class="g">135</td><td class="d">12</td><td class="s t100">100</td><td class="g">116</td></tr>
+              <tr><td class="s">60</td><td class="g">75</td><td class="d">15</td><td class="s">26</td><td class="g">90</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ck-pad">
+          <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+          <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+          <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+          <button class="key del" aria-label="Delete"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 5h15A1.5 1.5 0 0 1 26 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15L2.5 12z"/><path d="M14.75 10l4 4M18.75 10l-4 4"/></svg></button><button class="key">0</button><button class="key ok">OK</button>
+        </div>
+        <div class="ck-dim"></div>
+        <div class="ck-sheet">
+          <div class="ck-grab"></div>
+          <div class="k">Checkout</div>
+          <h3>Johan Berg, 90</h3>
+          <p>How many darts did it take?</p>
+          <div class="ck-darts">
+            <button class="key">1<small>dart</small></button>
+            <button class="key">2<small>darts</small></button>
+            <button class="key">3<small>darts</small></button>
+          </div>
+          <button class="ck-cancel">Cancel</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ═══ Phone, stats ═══ -->
+    <div class="shot">
+      <p><b>Stats.</b> The scoreboard band on top; the numbers grouped (Averages, Scoring, Finishing) with the better value bold and marked. Match Complete and History detail use the same layout, with the leg scoresheets below.</p>
+      <div class="device ph"><div class="ck">
+        <div class="ck-band">
+          <div class="ck-head">
+            <button class="ck-back" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button>
+            <h2>Live stats</h2>
+          </div>
+          <div class="ck-vs">
+            <div class="n">Anna Lindqvist</div>
+            <div class="sc">1<em>–</em>0</div>
+            <div class="n">Johan Berg</div>
+          </div>
+          <div class="ck-meta"><span>Lane 3</span><span>Leg 2 of 3</span><span>Ref: Maria Ek</span></div>
+        </div>
+        <div class="ck-body">
+          <div class="ck-sec">
+            <h4>Averages</h4>
+            <div class="ck-stat"><span class="best">88.4</span><label>Match avg</label><span>79.6</span></div>
+            <div class="ck-stat"><span class="best">108.3</span><label>First 9 avg</label><span>95.0</span></div>
+            <div class="ck-stat"><span>85.5</span><label>Leg avgs</label><span>77.1</span></div>
+          </div>
+          <div class="ck-sec">
+            <h4>Scoring</h4>
+            <div class="ck-stat"><span>4</span><label>60+</label><span class="best">6</span></div>
+            <div class="ck-stat"><span class="best">3</span><label>100+</label><span>2</span></div>
+            <div class="ck-stat"><span>0</span><label>140+</label><span class="best">1</span></div>
+            <div class="ck-stat"><span class="best">1</span><label>180</label><span>0</span></div>
+          </div>
+          <div class="ck-sec">
+            <h4>Finishing</h4>
+            <div class="ck-stat"><span class="best">81</span><label>High finish</label><span>–</span></div>
+            <div class="ck-stat"><span class="best">17</span><label>Best leg</label><span>–</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <h2 class="sec" style="margin-top:56px">Starting a match, and after it</h2>
+  <p class="sec">The dialogs seen every match. On a tablet the sheets sit as a centred card (about 480 wide) instead of rising from the bottom; everything else is the same.</p>
+  <div class="row ring ringc ringc2">
+
+    <!-- New menu -->
+    <div class="shot">
+      <p><b>New.</b> The match menu as a sheet. Rematch is the one dark button and says what it repeats; the tournament links (QR, Network) sit together as a pair.</p>
+      <div class="device ph"><div class="ck" data-backdrop>
+        <div class="ck-dim"></div>
+        <div class="ck-sheet">
+          <div class="ck-grab"></div>
+          <div class="k ink">New match?</div>
+          <h3>The current match will be lost</h3>
+          <p>Anna Lindqvist leads 1–0 in leg 2.</p>
+          <div class="btns">
+            <button class="btn dark">Rematch<small>Anna Lindqvist v Johan Berg · 501 · best of 3</small></button>
+            <button class="btn">New match<small>New players or settings</small></button>
+          </div>
+          <div class="grp">From the tournament</div>
+          <div class="btns two">
+            <button class="btn">QR<small>Scan the match</small></button>
+            <button class="btn">Network<small>Pick a lane</small></button>
+          </div>
+          <button class="ck-cancel" style="margin-top:8px">Cancel</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Match setup -->
+    <div class="shot">
+      <p><b>Match setup.</b> Starting score and Best of as buttons you tap (the common choices one touch away, Custom for anything else); Max rounds stays a list. The same fields as today.</p>
+      <div class="device ph"><div class="ck">
+        <div class="ck-band">
+          <div class="ck-head"><button class="ck-back" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button><h2>New match</h2></div>
+        </div>
+        <div class="ck-form">
+          <div class="fld"><label>Player 1</label><input type="text" class="focus" value="Anna Lindqvist"></div>
+          <div class="fld"><label>Player 2</label><input type="text" value="Johan Berg"></div>
+          <div class="fld"><label>Starting score</label>
+            <div class="chips"><button class="chip">101</button><button class="chip">201</button><button class="chip">301</button><button class="chip">401</button><button class="chip on">501</button><button class="chip">601</button><button class="chip">701</button><button class="chip">1001</button><button class="chip more">Custom…</button></div></div>
+          <div class="fld"><label>Best of</label>
+            <div class="chips"><button class="chip">1</button><button class="chip on">3</button><button class="chip">5</button><button class="chip">7</button><button class="chip">9</button><button class="chip">11</button><button class="chip more">More…</button></div></div>
+          <div class="fld"><label>Max rounds</label><div class="sel"><select><option>13 (39 darts)</option></select></div></div>
+        </div>
+        <div class="ck-foot-bar">
+          <button class="btn dark">Start match</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Starting player -->
+    <div class="shot">
+      <p><b>Starting player.</b> The names as big buttons, in the club's face; Random underneath, lighter.</p>
+      <div class="device ph"><div class="ck" data-backdrop>
+        <div class="ck-dim"></div>
+        <div class="ck-sheet">
+          <div class="ck-grab"></div>
+          <div class="k ink">Leg 1 · 501 · best of 3</div>
+          <h3>Who throws first?</h3>
+          <p>Or let the Chalker pick.</p>
+          <div class="btns">
+            <button class="btn name">Anna Lindqvist</button>
+            <button class="btn name">Johan Berg</button>
+            <button class="btn ghost">Random</button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Match complete -->
+    <div class="shot">
+      <p><b>Match complete.</b> The winner first, the stats as on Stats, then a card per leg with its own little chalkboard (the same circles), the short leg marked. Result QR is the one dark button, always in reach.</p>
+      <div class="device ph"><div class="ck">
+        <div class="ck-band">
+          <div class="ck-head"><button class="ck-back" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button><h2>Match complete</h2></div>
+          <div class="ck-vs">
+            <div class="n"><span class="win">Winner</span>Anna Lindqvist</div>
+            <div class="sc">2<em>–</em>1</div>
+            <div class="n">Johan Berg</div>
+          </div>
+          <div class="ck-meta"><span>Lane 3</span><span>501</span><span>Best of 3</span></div>
+        </div>
+        <div class="ck-body">
+          <div class="ck-sec">
+            <h4>Averages</h4>
+            <div class="ck-stat"><span class="best">86.9</span><label>Match avg</label><span>80.4</span></div>
+            <div class="ck-stat"><span class="best">101.7</span><label>First 9 avg</label><span>94.3</span></div>
+          </div>
+          <div class="leg">
+            <div class="leg-h"><b>Leg 3</b><span class="who">Anna Lindqvist</span><span class="badge">Short leg · 14</span><span class="sc">2–1</span></div>
+            <div class="ck-board"><table>
+              <colgroup><col><col><col class="d"><col><col></colgroup>
+              <thead><tr><th>Scored</th><th>To go</th><th class="d">Darts</th><th>Scored</th><th>To go</th></tr></thead>
+              <tbody>
+                <tr><td class="s t140">140</td><td class="g">361</td><td class="d">3</td><td class="s">60</td><td class="g">441</td></tr>
+                <tr><td class="s t100">100</td><td class="g">261</td><td class="d">6</td><td class="s">45</td><td class="g">396</td></tr>
+                <tr><td class="s t180">180</td><td class="g">81</td><td class="d">9</td><td class="s t100">121</td><td class="g">275</td></tr>
+                <tr><td class="s">45</td><td class="g">36</td><td class="d">12</td><td class="s">85</td><td class="g">190</td></tr>
+                <tr><td class="s co">✓ 2</td><td class="g"></td><td class="d">14</td><td class="s"></td><td class="g"></td></tr>
+              </tbody></table></div>
+          </div>
+        </div>
+        <div class="ck-foot-bar"><button class="btn dark">Result QR</button></div>
+      </div></div>
+    </div>
+
+    <!-- History -->
+    <div class="shot">
+      <p><b>History.</b> One card per match, by day: who played, the result large, the settings small. The winner in bold; a match not finished says so.</p>
+      <div class="device ph"><div class="ck">
+        <div class="ck-band"><div class="ck-head"><button class="ck-back" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button><h2>History</h2></div></div>
+        <div class="hist">
+          <div class="day">Today</div>
+          <div class="hm"><div class="names"><b>Anna Lindqvist</b> v Johan Berg</div><div class="res">2–1</div><div class="meta">501 · best of 3 · Lane 3 · 21:14</div></div>
+          <div class="hm"><div class="names">Maria Ek v <b>Peter Holm</b></div><div class="res">0–2</div><div class="meta">501 · best of 3 · Lane 3 · 20:31</div></div>
+          <div class="hm"><div class="names">Johan Berg v Lars Nyström</div><div class="res">1–1</div><div class="meta"><span class="live">Not finished</span> · 501 · best of 3 · 19:58</div></div>
+          <div class="day">Monday 14 December</div>
+          <div class="hm"><div class="names"><b>Erik Sand</b> v Anna Lindqvist</div><div class="res">3–2</div><div class="meta">501 · best of 5 · Lane 1 · 21:40</div></div>
+          <div class="hm"><div class="names"><b>Anna Lindqvist</b> v Sofia Berg</div><div class="res">2–0</div><div class="meta">301 · best of 3 · 20:05</div></div>
+          <div class="hm"><div class="names">Peter Holm v <b>Maria Ek</b></div><div class="res">1–2</div><div class="meta">501 · best of 3 · Lane 2 · 19:22</div></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+<script>
+// the side-by-side boards: copies of the tablet's chalkboard
+const board = document.querySelector('.device.tab .ck-board');
+['cmpA', 'cmpB', 'cmpC'].forEach(id => { const ck = document.createElement('div'); ck.className = 'ck'; ck.appendChild(board.cloneNode(true)); document.getElementById(id).appendChild(ck); });
+// the sheets' backdrop: the phone scoring screen, under the dim
+const phone = document.querySelectorAll('.device.ph .ck')[0];
+document.querySelectorAll('[data-backdrop]').forEach(ck => [...phone.children].reverse().forEach(c => ck.prepend(c.cloneNode(true))));
+// the switch: every frame in A or B
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.switch button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('frames').className = 'row ' + b.dataset.t;
+}));
+</script>
+</body>
+</html>

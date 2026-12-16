@@ -59,15 +59,15 @@ a { color: inherit; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; background: var(--ink); color: var(--on-ink); overflow: hidden; padding: 96px 0 112px; }
-/* a dartboard, very dark, behind the screenshots: segments, then the doubles ring in red and green */
+/* a dartboard, dark, behind the screenshots: segments, then the doubles ring in red and green (lifted 2026-12-16: the segments were barely visible) */
 .board { position: absolute; width: 1040px; height: 1040px; right: -320px; top: 50%; margin-top: -520px; border-radius: 50%;
-    background: repeating-conic-gradient(from -9deg, #1b1815 0 18deg, #161411 18deg 36deg); opacity: .9; pointer-events: none; }
+    background: repeating-conic-gradient(from -9deg, #241f1a 0 18deg, #141210 18deg 36deg); pointer-events: none; }
 .board::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
-    background: repeating-conic-gradient(from -9deg, rgba(214, 59, 43, .38) 0 18deg, rgba(47, 138, 87, .34) 18deg 36deg);
+    background: repeating-conic-gradient(from -9deg, rgba(214, 59, 43, .46) 0 18deg, rgba(47, 138, 87, .42) 18deg 36deg);
     -webkit-mask: radial-gradient(circle, transparent 0 66%, #000 66.2% 69%, transparent 69.2% 100%);
             mask: radial-gradient(circle, transparent 0 66%, #000 66.2% 69%, transparent 69.2% 100%); }
 .board::after { content: ''; position: absolute; inset: 0; border-radius: 50%;
-    background: repeating-conic-gradient(from -9deg, rgba(214, 59, 43, .22) 0 18deg, rgba(47, 138, 87, .2) 18deg 36deg);
+    background: repeating-conic-gradient(from -9deg, rgba(214, 59, 43, .3) 0 18deg, rgba(47, 138, 87, .27) 18deg 36deg);
     -webkit-mask: radial-gradient(circle, transparent 0 40%, #000 40.2% 42.6%, transparent 42.8% 100%);
             mask: radial-gradient(circle, transparent 0 40%, #000 40.2% 42.6%, transparent 42.8% 100%); }
 .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }

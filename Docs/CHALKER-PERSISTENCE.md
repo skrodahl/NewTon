@@ -25,6 +25,9 @@ Make Chalker crash-proof with persistent match data, settings, and match history
 - Idle state (no match): scores show "---", numpad disabled except action row
 
 ### New keypad row (above numpad)
+
+> Since the redesign (2026-12), New, Stats and History sit in the top bar of the scoreboard band, and the legs won are shown on each player's card. See `Docs/mockups/chalker-redesign.html`.
+
 ```
 | NEW | HISTORY | STATS |
 ```

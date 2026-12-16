@@ -241,7 +241,7 @@ const HELP_CONTENT = {
                         <li>Configure max lanes in Config page</li>
                     </ul>
                     <p><strong>In the bracket:</strong> a live match shows its lane (L1, L2 …); hover it to see the referee.</p>
-                    <p><strong>QR Integration:</strong> When a lane or referee is assigned, it is automatically included in the Chalker assignment QR code. The Chalker displays the lane in its info bar and the referee name throughout the match.</p>
+                    <p><strong>QR Integration:</strong> When a lane or referee is assigned, it is automatically included in the Chalker assignment QR code. The Chalker displays the lane and the referee under the player cards throughout the match.</p>
                     <p><strong>💡 Tip:</strong> Assign lanes to organize physical dartboard usage and avoid conflicts.</p>
                 `
             },

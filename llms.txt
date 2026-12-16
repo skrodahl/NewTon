@@ -78,7 +78,8 @@ A weekly pub darts league runs a 6-player double-elimination tournament. The Tou
 ## Companion App: NewTon Chalker
 - Tablet-optimized x01 scoring app for referees at the dartboard
 - Installable as a PWA with full offline support
-- Live stats, match history, tiebreak warnings, ton rings
+- Live stats, match history, tiebreak warnings, ton rings (100 a dark ring, 140 gold, 180 a solid red circle)
+- v5.5.3+: redesigned scoreboard: two player cards (thrower lit), legs won and the match average on each card, New / Stats / History in the top bar, a compact keypad; dialogs as sheets (phone) or cards (tablet)
 - Located at `/chalker/` path (direct link: `chalker/index.html`)
 - **TM → Chalker QR (v5.0.0)**: The Tournament Manager generates a signed assignment QR for any live match. The Chalker scans it via `BarcodeDetector` API, verifies a CRC-32 signature, and auto-populates player names, x01 format, best-of legs, max rounds, the short-leg threshold (v5.1.6+), and optionally lane and referee. Operator confirms before the match starts.
 - **Network handover (v5.1.7-beta.1, experimental; working as of v5.1.8)**: an alternative to QR for Docker deployments where TM and Chalker are on the same LAN — the TM sends a started match to a lane and the result comes back without scanning. Off by default (Config → Chalker → Handover: QR / Network / None; None is the default for new installs since v5.4.0, QR code before that, and a setup saved before the setting existed keeps QR code). **Requires the Chalker to be opened from the local container, not from newtondarts.com** — a public https page cannot reach a private network address, which browsers block outright. Results are never applied automatically; the operator accepts them through the existing review. Code lives in `licensed/`, which is NOT open source but IS free to use with no key or subscription; everything else remains BSD 3-Clause and the apps work fully without that directory.
