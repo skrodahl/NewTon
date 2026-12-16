@@ -267,6 +267,9 @@
    */
   function hideModal(modal) {
     modal.classList.remove('active');
+    // The on-screen keyboard (match setup) can push the page itself down; put it back,
+    // or Android Chrome keeps its toolbar hidden on a page that can't be scrolled
+    window.scrollTo(0, 0);
   }
 
   // ==========
@@ -1774,12 +1777,30 @@
     // Auto-scroll to keep active input cell visible
     const activeCell = elements.chalkboardBody.querySelector('.input-active');
     if (activeCell) {
-      activeCell.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      scrollBoardTo(activeCell);
     }
 
     // Mark the leg starter on the cards (the "1st" tag)
     elements.player1Anchor.classList.toggle('leg-starter', legStarter === 1);
     elements.player2Anchor.classList.toggle('leg-starter', legStarter === 2);
+  }
+
+  /**
+   * Scroll the chalkboard (and only the chalkboard) so a cell is in view, below the sticky
+   * column heads. Not scrollIntoView(): that also scrolls the page itself, and on Android
+   * Chrome then hides its toolbar, with no way to bring it back (the page doesn't scroll).
+   * @param {HTMLElement} cell
+   */
+  function scrollBoardTo(cell) {
+    const board = elements.chalkboardBody;
+    const view = board.getBoundingClientRect();
+    const box = cell.getBoundingClientRect();
+    const head = board.querySelector('thead');
+    const top = view.top + (head ? head.offsetHeight : 0);
+    let by = 0;
+    if (box.top < top) by = box.top - top;
+    else if (box.bottom > view.bottom) by = box.bottom - view.bottom;
+    if (by) board.scrollBy({ top: by, behavior: 'smooth' });
   }
 
   /**
@@ -3142,9 +3163,21 @@
   // PWA install prompt
   var _installPrompt = null;
 
+  // A dismissed banner stays away for 30 days. Stored as the time it was dismissed; the
+  // old flag '1' (also set on install, so the banner never came back after an uninstall)
+  // is ignored. While the app is installed the browser doesn't offer it anyway.
+  var INSTALL_QUIET_MS = 30 * 24 * 60 * 60 * 1000;
+  function installDismissedRecently() {
+    var at = parseInt(localStorage.getItem('chalker_install_dismissed'), 10);
+    return at > 1 && Date.now() - at < INSTALL_QUIET_MS;
+  }
+  function rememberInstallDismissed() {
+    localStorage.setItem('chalker_install_dismissed', String(Date.now()));
+  }
+
   window.addEventListener('beforeinstallprompt', function(e) {
     e.preventDefault();
-    if (localStorage.getItem('chalker_install_dismissed')) return;
+    if (installDismissedRecently()) return;
     _installPrompt = e;
     var banner = document.getElementById('installBanner');
     if (banner) banner.classList.add('visible');
@@ -3154,7 +3187,6 @@
     _installPrompt = null;
     var banner = document.getElementById('installBanner');
     if (banner) banner.classList.remove('visible');
-    localStorage.setItem('chalker_install_dismissed', '1');
   });
 
   /** Hide the install banner. */
@@ -3169,7 +3201,6 @@
     // banner sitting over the keypad advertising a button that did nothing.
     if (!_installPrompt) {
       hideInstallBanner();
-      localStorage.setItem('chalker_install_dismissed', '1');
       return;
     }
     _installPrompt.prompt();
@@ -3181,7 +3212,7 @@
 
   window.dismissInstall = function() {
     hideInstallBanner();
-    localStorage.setItem('chalker_install_dismissed', '1');
+    rememberInstallDismissed();
   };
 
   /**

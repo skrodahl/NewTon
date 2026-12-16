@@ -2,7 +2,23 @@
 
 ### Release
 
-- Version 5.5.4: `APP_VERSION` and `CHALKER_VERSION`, Chalker cache busters (`chalker.js?v=40`, `chalker-v137`), release pages `releases/index.html` and `releases/v5.5.4.html`, `sitemap.xml`, `Docs/ReleaseNotes/RELEASE-NOTES-v5.5.4.md`. Title chosen by Claude (the maintainer gave none; easy to rename before tagging).
+- Version 5.5.4: `APP_VERSION` and `CHALKER_VERSION`, Chalker cache busters (`chalker.js?v=41`, `chalker-v138`; first released with v=40 / v137, then withdrawn by the maintainer and re-released with the smaller keypad, the Android fixes and site-wide caching below), release pages `releases/index.html` and `releases/v5.5.4.html`, `sitemap.xml`, `Docs/ReleaseNotes/RELEASE-NOTES-v5.5.4.md`. Title chosen by Claude (the maintainer gave none; easy to rename before tagging).
+
+### The Chalker: a smaller keypad, Chrome's toolbar stays, and the Install banner comes back
+
+- **A smaller keypad** (maintainer after using it: "way too big, even on the phone"). Phone keys 44px (was 54), digits 24px (was 27), gaps 6px (was 7); tablet keys 52px (was 60), digits 28px (was 32), gaps 8px (was 9); short phones 40px (was 48). About 50px less on a phone and 35px less on a tablet, given to the board. CSS variables only.
+- **Chrome's toolbar no longer disappears on Android.** Keeping the cell being typed in view used `scrollIntoView()`, which also scrolls the page itself; Android Chrome then hides its toolbar, and since the Chalker's page can't be scrolled there was no way to get it (or its ⋮ menu) back. Now `scrollBoardTo()` scrolls only the chalkboard, to just below its sticky column heads, and `hideModal()` puts the page back at the top (the on-screen keyboard in match setup can push it down too).
+- **The Install banner comes back after an uninstall.** Installing set the "dismissed" flag `chalker_install_dismissed` for good, so after removing the app the banner never showed again (only clearing the site's data, which also deletes the match history, would reset it). Now only the banner's ✕ sets it, as a time, and it lasts 30 days; the old value '1' is ignored, so devices that installed before get the banner again.
+- Tested: screenshots at tablet and phone size; at phone size 10 visits deep the board scrolls to keep the cell in view and the page doesn't move, and tapping a score at the top scrolls the board back with the cell below the heads.
+- Files changed: `chalker/styles/chalker.css`, `chalker/js/chalker.js`.
+
+### The whole site: browsers check for new files
+
+- **`Cache-Control: no-cache` at server level** in `docker/nginx-http.conf` and `docker/nginx-ssl.conf` (after the landing page showed the old dartboard and screenshots on a phone until its cache was cleared; Incognito showed the new ones). Every static file is now checked with the server before a browser uses its own copy (a cheap 304 when unchanged), the Tournament Manager's scripts and styles included, which could otherwise run old for days after a release. The Chalker's block already had it; the PHP pages send no `Last-Modified`, so browsers don't keep them.
+- **`?v=2` on the files the landing page changed but kept the names of:** `css/home.css` (also on `design-system.html`), `th-chalker-scoreboard.jpg`, `chalker-scoreboard.jpg` (the lightbox) and `newton-share.png` (link previews, so other sites fetch the new picture). Devices that stored the old files before the header existed get the new ones at once.
+- `releases/README.md`: the server-level header, and the `?v=N` rule for linked files that change but keep their name.
+- Tested with the Docker image built locally: static files across the site (`/css/home.css?v=2`, `/js/main.js`, a screenshot, `/releases/`, the Chalker) send `no-cache`; the landing page links the `?v=2` addresses.
+- Files changed: `docker/nginx-http.conf`, `docker/nginx-ssl.conf`, `landing.html`, `landing-page.php`, `design-system.html`, `releases/README.md`.
 
 ### The Chalker updates reliably
 

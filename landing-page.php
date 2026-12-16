@@ -18,7 +18,7 @@ $jsonLdUrl = $baseUrl ? "\n        \"url\": \"{$baseUrl}\"," : '';
     <link rel="llms" href="llms.txt">
     <link rel="preload" href="fonts/Insignia-Regular.otf" as="font" type="font/otf" crossorigin>
     <link rel="preload" href="fonts/Inter-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/home.css?v=2">
 
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="dVWtiFo4heWVqtM_baTRHyBbLX2Tg1JE17lXhhwhxe0">
@@ -49,7 +49,7 @@ $jsonLdUrl = $baseUrl ? "\n        \"url\": \"{$baseUrl}\"," : '';
         "isAccessibleForFree": true,<?= $jsonLdUrl ?>
         "codeRepository": "<?= $githubUrl ?>",
         "downloadUrl": "<?= $githubUrl ?>",
-		"screenshot": "<?= $baseUrl ?>/Screenshots/newton-share.png",
+		"screenshot": "<?= $baseUrl ?>/Screenshots/newton-share.png?v=2",
         "featureList": "Single Elimination, Double Elimination, Cup and Plate, Round Robin, Swiss, 3-48 Players, Qualifiers, Offline-First, Lane Management, Referee Management, Match Undo System, JSON Import/Export, CSV Export, Multi-Tournament Support, Player Registry",
         "keywords": "darts, tournament, bracket, scoring, score keeper, offline, PWA, self-hosted, open source"
     }
@@ -59,13 +59,13 @@ $jsonLdUrl = $baseUrl ? "\n        \"url\": \"{$baseUrl}\"," : '';
     <meta property="og:type" content="website">
     <meta property="og:title" content="NewTon DC Tournament Manager - Free, Open-Source Darts Tournament Software">
     <meta property="og:description" content="Run the whole darts night, offline: the draw, every board, the podium and the season standings. Free, open-source, no signup required.">
-    <meta property="og:image" content="<?= $baseUrl ?>/Screenshots/newton-share.png"><?= $ogUrlTag ?>
+    <meta property="og:image" content="<?= $baseUrl ?>/Screenshots/newton-share.png?v=2"><?= $ogUrlTag ?>
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="NewTon DC Tournament Manager - Free, Open-Source Darts Tournament Software">
     <meta name="twitter:description" content="Run the whole darts night, offline: the draw, every board, the podium and the season standings. Free, open-source, no signup required.">
-    <meta name="twitter:image" content="<?= $baseUrl ?>/Screenshots/newton-share.png"><?= $canonicalTag ?>
+    <meta name="twitter:image" content="<?= $baseUrl ?>/Screenshots/newton-share.png?v=2"><?= $canonicalTag ?>
 </head>
 <body>
 
@@ -108,7 +108,7 @@ $jsonLdUrl = $baseUrl ? "\n        \"url\": \"{$baseUrl}\"," : '';
                      alt="A single elimination bracket with the final in the middle: quarterfinals played, a semifinal live, the final and bronze final waiting">
             </div>
             <figure class="chalker-card">
-                <img src="Screenshots/th-chalker-scoreboard.jpg"
+                <img src="Screenshots/th-chalker-scoreboard.jpg?v=2"
                      alt="The Chalker scoring a 501 match on lane 2">
                 <figcaption><span>Chalker · Lane 2</span><b>● Live</b></figcaption>
             </figure>
@@ -187,7 +187,7 @@ $jsonLdUrl = $baseUrl ? "\n        \"url\": \"{$baseUrl}\"," : '';
                     <p>Phones and tablets at the boards keep the score with the Chalker. Matches go out and results come back by QR code or over your own network, with every 180, high out and short leg.</p>
                     <p class="closer">No shouting results across the room.</p>
                 </div>
-                <div class="shot"><img src="Screenshots/th-chalker-scoreboard.jpg" class="lightbox-trigger" data-full="Screenshots/chalker-scoreboard.jpg" alt="The Chalker scoring a 501 match" loading="lazy"></div>
+                <div class="shot"><img src="Screenshots/th-chalker-scoreboard.jpg?v=2" class="lightbox-trigger" data-full="Screenshots/chalker-scoreboard.jpg?v=2" alt="The Chalker scoring a 501 match" loading="lazy"></div>
             </div>
 
             <div class="step">

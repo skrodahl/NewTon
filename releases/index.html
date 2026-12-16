@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://newtondarts.com/releases/">
     <title>v5.5.4 &mdash; Fresh Chalk</title>
-    <meta name="description" content="NewTon DC Tournament Manager v5.5.4 release notes. The Chalker now updates reliably on every phone and tablet, so the redesign from v5.5.3 actually arrives.">
+    <meta name="description" content="NewTon DC Tournament Manager v5.5.4 release notes. The Chalker and the website now update reliably on every phone and tablet, the keypad is smaller, and installing the Chalker on Android works again.">
     <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
     <link rel="preload" href="../fonts/Insignia-Regular.otf" as="font" type="font/otf" crossorigin>
     <link rel="preload" href="../fonts/Inter-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
@@ -27,6 +27,9 @@
         <ol>
             <li><a href="#overview">Overview</a></li>
             <li><a href="#updates">The Chalker updates reliably</a></li>
+            <li><a href="#site">The whole website too</a></li>
+            <li><a href="#keypad">A smaller keypad</a></li>
+            <li><a href="#android">Installing on Android</a></li>
             <li><a href="#selfhost">If you host it yourself</a></li>
             <li><a href="#files">Files Changed</a></li>
             <li><a href="#migration">Migration</a></li>
@@ -34,7 +37,7 @@
     </nav>
 
     <h2 id="overview">Overview</h2>
-    <p>v5.5.3 redesigned the Chalker, and on some phones and tablets the redesign never showed up: they kept the old Chalker, even after reinstalling it. This release makes sure every Chalker picks up a new version, this one and every one after it. If you saw the new look already, nothing changes for you.</p>
+    <p>v5.5.3 redesigned the Chalker, and on some phones and tablets the redesign never showed up: they kept the old Chalker, even after reinstalling it. This release makes sure every Chalker, and every page of the website, picks up a new version, this one and every one after it. And from the first use of the new look: a smaller keypad, and installing the Chalker on an Android phone works again.</p>
 
     <hr>
 
@@ -49,16 +52,40 @@
 
     <hr>
 
+    <h2 id="site">The whole website too</h2>
+    <ul>
+        <li><strong>Every page checks for new files.</strong> The same &ldquo;ask the server first&rdquo; rule now covers the whole site, the Tournament Manager&rsquo;s own scripts and styles included. After a release, nobody runs a mix of old and new files for days.</li>
+        <li><strong>The landing page&rsquo;s new pictures arrive at once.</strong> The brighter dartboard and the new Chalker screenshots from v5.5.3 got new addresses, so a phone that kept the old ones fetches the new ones straight away, and so do link previews on other sites.</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="keypad">A smaller keypad</h2>
+    <p>In use, the new keypad turned out simply too big, on a phone as well as on a tablet. The keys are smaller now (44 pixels tall on a phone, 52 on a tablet), still full width and easy to hit, and the room goes to the chalkboard: about one more row for the players to read.</p>
+
+    <hr>
+
+    <h2 id="android">Installing on Android</h2>
+    <ul>
+        <li><strong>Chrome&rsquo;s toolbar stays.</strong> On an Android phone, Chrome could hide its toolbar while you scored, with no way to bring it back, so its menu (and its Install option) was out of reach. The Chalker now only scrolls its own chalkboard, never the page, and the toolbar stays where it is.</li>
+        <li><strong>The Install banner comes back.</strong> Once the Chalker had been installed, its Install banner never showed again, even after the app was removed. Now only tapping the banner&rsquo;s &#10005; hides it, for 30 days.</li>
+    </ul>
+
+    <hr>
+
     <h2 id="selfhost">If you host it yourself</h2>
-    <p>The fix is in the Docker image&rsquo;s web server settings, so pulling v5.5.4 is all it takes. If you serve NewTon through your own web server instead, give <code>/chalker/</code> a <code>Cache-Control: no-cache</code> header, and if a reverse proxy sits in front, keep its asset caching off for the Chalker.</p>
+    <p>The fix is in the Docker image&rsquo;s web server settings, so pulling v5.5.4 is all it takes. If you serve NewTon through your own web server instead, give its files a <code>Cache-Control: no-cache</code> header (at least everything under <code>/chalker/</code>), and if a reverse proxy sits in front, keep its asset caching off.</p>
 
     <hr>
 
     <h2 id="files">Files Changed</h2>
     <ul>
-        <li><code>docker/nginx-http.conf</code>, <code>docker/nginx-ssl.conf</code> &mdash; the Chalker&rsquo;s settings for <code>/chalker/</code> itself, and <code>no-cache</code></li>
-        <li><code>chalker/index.html</code>, <code>chalker/js/chalker.js</code> &mdash; the update code moved into the Chalker&rsquo;s script</li>
+        <li><code>docker/nginx-http.conf</code>, <code>docker/nginx-ssl.conf</code> &mdash; the Chalker&rsquo;s settings for <code>/chalker/</code> itself, and <code>no-cache</code> for the whole site</li>
+        <li><code>chalker/index.html</code>, <code>chalker/js/chalker.js</code> &mdash; the update code moved into the Chalker&rsquo;s script, the chalkboard scrolls on its own, the Install banner</li>
+        <li><code>chalker/styles/chalker.css</code> &mdash; the smaller keypad</li>
         <li><code>chalker/sw.js</code> &mdash; clears only its own old offline copies</li>
+        <li><code>i-ching/sw.js</code> &mdash; the same for the other app on newtondarts.com</li>
+        <li><code>landing.html</code>, <code>landing-page.php</code>, <code>design-system.html</code> &mdash; new addresses for the files the landing page changed</li>
         <li><code>releases/README.md</code> &mdash; the release checklist for the Chalker&rsquo;s updates</li>
     </ul>
 

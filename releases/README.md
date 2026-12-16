@@ -160,6 +160,8 @@ This goes straight to the server, past the browser's own HTTP cache. The server 
 - Keep the Chalker free of inline scripts: the service worker is registered from `chalker.js` (`registerServiceWorker()`), so it also works on servers with a strict policy.
 - Behind Nginx Proxy Manager (newtondarts.com): keep **Cache Assets** off for the proxy host, or the proxy keeps its own copies of the Chalker's files.
 
+**The rest of the site works the same way.** Both nginx configs send `Cache-Control: no-cache` at server level, so every static file (the TM's scripts and styles, images, docs) is checked with the server before a browser uses its own copy. A device that stored a file *before* that header existed keeps it until the browser's own guess expires, so when a page links a file whose content changed but whose name didn't (a screenshot, `css/home.css`), also give the link a new `?v=N` (e.g. `css/home.css?v=2`). The new address is fetched at once everywhere, link previews on other sites included (`newton-share.png?v=N`).
+
 **6f. After the deploy — check that it arrived:**
 
 1. On the server: `curl -s https://newtondarts.com/chalker/sw.js | grep CACHE_NAME` shows the new cache name, and `curl -sI https://newtondarts.com/chalker/ | grep -i -E 'cache-control|content-security'` shows `no-cache` and the Chalker's policy (`'unsafe-inline'`). Do the same for any other deployed instance (e.g. a club's own Docker host, which may pull the new image later).

@@ -353,10 +353,10 @@ body {
   --ck-togo: 25px;
   --ck-darts: 17px;
   --ck-ring-w: 2px;
-  --ck-key-h: 54px;
-  --ck-key-gap: 7px;
-  --ck-key-font: 27px;
-  --ck-pad-pad: 9px 12px 12px;
+  --ck-key-h: 44px;
+  --ck-key-gap: 6px;
+  --ck-key-font: 24px;
+  --ck-pad-pad: 8px 12px 10px;
 }
 
 /* Tablet in portrait (the club's main device) */
@@ -375,10 +375,10 @@ body {
     --ck-togo: 38px;
     --ck-darts: 25px;
     --ck-ring-w: 2.5px;
-    --ck-key-h: 60px;
-    --ck-key-gap: 9px;
-    --ck-key-font: 32px;
-    --ck-pad-pad: 12px 20px 16px;
+    --ck-key-h: 52px;
+    --ck-key-gap: 8px;
+    --ck-key-font: 28px;
+    --ck-pad-pad: 10px 20px 14px;
   }
 }
 
@@ -387,7 +387,7 @@ body {
   :root {
     --ck-score: 54px;
     --ck-row-h: 40px;
-    --ck-key-h: 48px;
+    --ck-key-h: 40px;
   }
 }
 
