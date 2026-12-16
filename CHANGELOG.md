@@ -1,3 +1,9 @@
+## Unreleased
+
+### Chalker: unused fonts removed
+
+- Removed from `chalker/fonts`: Manrope and Cascadia Code (regular and italic), no longer used since the redesign in v5.5.3, and Droid Serif (regular and bold) and Inter Italic, never referenced by the Chalker. Left: `Inter-VariableFont_opsz,wght.ttf` and `Insignia-Regular.otf`, the two the stylesheet loads and the service worker caches. The fonts in the root `fonts/` folder (the Tournament Manager's) are untouched. About 3.6 MB less in the repo and the Docker image; nothing a Chalker downloads changes (none of these were loaded or cached).
+
 ## **v5.5.4** — Fresh Chalk (2026-12-16)
 
 ### Release
