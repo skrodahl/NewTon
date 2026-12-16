@@ -42,11 +42,12 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Drop any cache that isn't the current version, then take control immediately.
+// Drop our own old versions (only "oraculon-" caches: other apps on the same site, such as the
+// Chalker, keep theirs), then take control immediately.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("oraculon-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
