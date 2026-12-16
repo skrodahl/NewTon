@@ -33,7 +33,9 @@ OP is a Leaderboard column after Points (two decimals, sortable, hover shows its
 
 ## The cup draw by group
 
-A cup, round 1 in bracket order: A1 v D2, B1 v C2 (top half, one semifinal), C1 v B2, D1 v A2 (bottom half, the other). B cup the same with 3rd and 4th: A3 v D4, B3 v C4, C3 v B4, D3 v A4. Group mates can only meet again in a final. Today's cups seed by results across groups (`cupFields()`, `placeSeededPlayers()`); this rule is used only by this format. A missing place (uneven groups) would be a bye; with exactly 16 it doesn't happen.
+A cup, round 1 in bracket order: A1 v B2, D1 v C2 (top half, one semifinal), C1 v D2, B1 v A2 (bottom half, the other). B cup the same with 3rd and 4th: A3 v B4, D3 v C4, C3 v D4, B3 v A4. Group mates can only meet again in a final.
+
+Why this order: the groups are seeded by the snake, so A holds seed 1, B 2, C 3 and D 4. The A and D winners share a half and the B and C winners the other, as seeds 1 and 4 and seeds 2 and 3 would, so seeds 1 and 2 can only meet in the final. Each winner meets a runner-up from the other half's groups, and seed 1 gets the one expected weakest (the snake puts 7 in B, 6 in C, 5 in D, 8 in A): expected 1 v 7, 4 v 6, 3 v 5, 2 v 8. **Changed 2026-12-16** after the first final (2026-12-06), on the winner's correction: it was drawn A1 v D2, B1 v C2 | C1 v B2, D1 v A2, which kept group mates apart but put the A and B winners in the same half. Today's cups seed by results across groups (`cupFields()`, `placeSeededPlayers()`); this rule is used only by this format. A missing place (uneven groups) would be a bye; with exactly 16 it doesn't happen.
 
 ## Fill from season standings (Tournament Manager)
 

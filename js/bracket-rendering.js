@@ -1922,17 +1922,16 @@ function _mcDrawCupsHTML() {
     const level = Groups.groupList().some(gr => Groups.standings(gr.name).some(r => r.level));
     // drawn by group (the Season final): round 1 is fixed by the groups, shown as the pairings
     const byGroup = Groups.drawsByGroup();
-    const names = Groups.groupList().map(gr => gr.name);
-    const pairs = (a, b) => names.map((n, i) => `${n}${a} v ${names[names.length - 1 - i]}${b}`).join(', ');
+    // round 1 as the groups fix it (Groups.cupBracketByGroup()): players and places ('A1', 'B2', …) per position
+    const pairs = cup => { const l = Groups.cupBracketByGroup(cup).labels; return l.filter((_, i) => i % 2 === 0).map((x, m) => `${x} v ${l[2 * m + 1]}`).join(', '); };
     const pairField = (cup, title, off) => {
-        const b = Groups.cupBracketByGroup(cup).bracket;
-        const label = (_, i) => `${names[i % 2 ? names.length - 1 - (i >> 1) : i >> 1]}${(cup === 'B' ? 3 : 1) + i % 2}`;
+        const { bracket: b, labels } = Groups.cupBracketByGroup(cup);
         const who = p => p ? escapeHtml(p.name) : '<i>bye</i>';
         return `<div class="mc-field${off ? ' mc-off-field' : ''}"><h4>${title}<small>${b.filter(Boolean).length} players${off ? ' · not played' : ''}</small></h4>
-            <ol>${names.map((_, m) => `<li><b>${who(b[2 * m])} v ${who(b[2 * m + 1])}</b><span>${label(b[2 * m], 2 * m)} v ${label(b[2 * m + 1], 2 * m + 1)}</span></li>`).join('')}</ol></div>`;
+            <ol>${Array.from({ length: b.length / 2 }, (_, m) => `<li><b>${who(b[2 * m])} v ${who(b[2 * m + 1])}</b><span>${labels[2 * m]} v ${labels[2 * m + 1]}</span></li>`).join('')}</ol></div>`;
     };
     if (byGroup) return `<section class="mc-panel mc-drawcups"><div class="mc-ph"><h3>Draw the cups<small>every group match is played</small></h3></div>
-        <p class="mc-note">The cups are drawn by group: the A cup is ${pairs(1, 2)}; the B cup ${pairs(3, 4)}. The first half meet in one semifinal, the rest in the other, so group mates can only meet again in a final.</p>
+        <p class="mc-note">The cups are drawn by group: the A cup is ${pairs('A')}; the B cup ${pairs('B')}. The first half meet in one semifinal, the rest in the other, so group mates can only meet again in a final.</p>
         <div class="mc-fields">${pairField('A', 'A cup', false)}${pairField('B', 'B cup', !playB)}</div>
         ${level ? '<p class="mc-note mc-warn">Some players are level on wins, legs and head-to-head: the group seed decides, unless you change it with ▲ in the group tables.</p>' : ''}
         <div class="mc-drawbar">

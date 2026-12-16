@@ -38,7 +38,7 @@ const Groups = (() => {
         !(tournament.bracket && all().length) ? drawChoice : null;
     /** How many times each pair meets in one group: 2 (a double round robin) or 1. Absent = 1. */
     const meetingsOf = v => Number(v) === 2 ? 2 : 1;
-    /** How the cups are drawn: 'groups' (by group: A1 v D2, B1 v C2, …; Docs/SEASON-FINAL.md) or 'seeded'
+    /** How the cups are drawn: 'groups' (by group: A1 v B2, D1 v C2, …; Docs/SEASON-FINAL.md) or 'seeded'
      * (by results across the groups, the mirror draw). Absent = 'seeded', as before. Never in Global
      * Settings: only a format that fixes it (the Season final) sets it, through the draw choice. */
     const cupDrawOf = v => v === 'groups' ? 'groups' : 'seeded';
@@ -270,21 +270,41 @@ const Groups = (() => {
     }
 
     /**
-     * A cup's round 1 when the cups are drawn by group (drawsByGroup()): group i's first of the cup's two
-     * places meets the second of the mirror group (g−1−i). With four groups, the A cup is A1 v D2, B1 v C2
-     * (top half) and C1 v B2, D1 v A2 (bottom half), so group mates can only meet again in the final; the
-     * B cup the same with 3rd and 4th. A place nobody holds (a group of three) is null: a bye.
+     * Round 1 when the cups are drawn by group: per match, in bracket order, [the group of the first
+     * place, the group of the second] (as indexes into groupList()). The groups are seeded by the snake
+     * (A holds seed 1, B 2, C 3, D 4), so with four groups the winners of A and D share one half and B
+     * and C the other, as seeds 1 and 4 and seeds 2 and 3 would, and each winner meets a runner-up
+     * from the other half's groups: A1 v B2, D1 v C2 | C1 v D2, B1 v A2. Seed 1 gets the runner-up
+     * expected weakest (the snake puts 7 in B), seeds 1 and 2 can only meet in the final, and group
+     * mates only in a final (a club member's correction after the 2026-12 final, which was played with
+     * A1 v D2, B1 v C2 | C1 v B2, D1 v A2). Two groups: A1 v B2, B1 v A2. Otherwise the mirror group.
+     * @param {number} g - the number of groups
+     * @returns {number[][]}
+     */
+    function byGroupOrder(g) {
+        if (g === 4) return [[0, 1], [3, 2], [2, 3], [1, 0]];
+        return Array.from({ length: g }, (_, i) => [i, g - 1 - i]);
+    }
+
+    /**
+     * A cup's round 1 when the cups are drawn by group (drawsByGroup()), in the order byGroupOrder()
+     * gives: with four groups the A cup is A1 v B2, D1 v C2 (top half) and C1 v D2, B1 v A2 (bottom
+     * half); the B cup the same with 3rd and 4th. A place nobody holds (a group of three) is null: a bye.
      * @param {'A'|'B'} cup
-     * @returns {{bracket: (object|null)[], size: number}|null} the players in bracket positions (match i
-     *   is positions 2i and 2i+1), or null when the cups aren't drawn by group
+     * @returns {{bracket: (object|null)[], labels: string[], size: number}|null} the players in bracket
+     *   positions (match i is positions 2i and 2i+1) and each position's place ('A1', 'B2', …), or null
+     *   when the cups aren't drawn by group
      */
     function cupBracketByGroup(cup) {
         if (!drawsByGroup()) return null;
         const list = groupList(), g = list.length, first = cup === 'B' ? 3 : 1;
         const at = (group, pos) => { const r = standings(group.name).find(x => x.pos === pos); return r ? r.player : null; };
-        const bracket = [];
-        list.forEach((group, i) => bracket.push(at(group, first), at(list[g - 1 - i], first + 1)));
-        return { bracket, size: 2 * g };
+        const bracket = [], labels = [];
+        byGroupOrder(g).forEach(([a, b]) => {
+            bracket.push(at(list[a], first), at(list[b], first + 1));
+            labels.push(`${list[a].name}${first}`, `${list[b].name}${first + 1}`);
+        });
+        return { bracket, labels, size: 2 * g };
     }
 
     /**

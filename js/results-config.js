@@ -494,7 +494,7 @@ function isNewtonDC() {
 /**
  * The Season final, NewTon DC (Docs/SEASON-FINAL.md): a Round Robin with every setting fixed, as Cup
  * and Plate is single elimination with a Plate. Four groups of four, seeded; top two to the A cup,
- * the rest to the B cup; the cups drawn by group (A1 v D2 …). Exactly 16 players. In
+ * the rest to the B cup; the cups drawn by group (A1 v B2 …). Exactly 16 players. In
  * TOURNAMENT_FORMATS only with NEWTON_DC=1. A tournament drawn this way is format 'GROUPS' with
  * `seasonFinal: true` in its group settings.
  */
@@ -505,7 +505,7 @@ const SEASON_FINAL_FORMAT = {
     name: 'Season final, NewTon DC',
     blurb: 'The season\'s top 16: four seeded groups of four, then the A and B cups drawn by group',
     line: 'The season\'s top 16.',
-    about: 'The season\'s top 16, seeded by the season standings into four groups of four. Everybody plays everybody in their group; the top two go to the A cup, 3rd and 4th to the B cup. The cups are drawn by group: A1 v D2, B1 v C2, C1 v B2, D1 v A2, so group mates can only meet again in a final.',
+    about: 'The season\'s top 16, seeded by the season standings into four groups of four. Everybody plays everybody in their group; the top two go to the A cup, 3rd and 4th to the B cup. The cups are drawn by group: A1 v B2, D1 v C2, C1 v D2, B1 v A2, so the A and B winners can only meet in the final, and group mates only in a final.',
     bests: ['Every setting is fixed: nothing to choose, nothing to get wrong', 'Every player gets three group matches and at least one cup match', 'Seeded by season rank (Seeding below)'],
     minPlayers: 16,
     maxPlayers: 16,

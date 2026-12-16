@@ -1793,7 +1793,7 @@ function drawGroups(paid) {
  * GROUPS AND CUPS: draw the cups once every group match is played. The fields and seeds come
  * from the group tables (Groups.cupFields()); each cup is single elimination seeded "All"
  * (placeSeededPlayers(), top seed v bottom seed, byes to the best seeds), or, in a format that draws
- * the cups by group (the Season final), group against mirror group (Groups.cupBracketByGroup()); its
+ * the cups by group (the Season final), in the order the groups fix (Groups.cupBracketByGroup()); its
  * matches the SE structure with cup IDs (cupMatchId). Recorded as a DRAW_CUPS transaction, which undoCupDraw()
  * removes again while no cup result has been entered. Docs/GROUPS-AND-CUPS.md
  * @param {boolean} playB - play the B cup (needs at least two players)

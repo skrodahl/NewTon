@@ -1,3 +1,13 @@
+## Unreleased
+
+### Season final: the cups drawn with the A and D winners in one half, B and C in the other
+
+- **Round 1 of the cups is now A1 v B2, D1 v C2 (top half) and C1 v D2, B1 v A2 (bottom half); the B cup the same with 3rd and 4th** (A3 v B4, D3 v C4, C3 v D4, B3 v A4). A correction from the winner of the first final (2026-12-06), agreed by the maintainer 2026-12-16. The old order (A1 v D2, B1 v C2 | C1 v B2, D1 v A2) kept group mates apart until a final, but put the A and B winners in the same half. The groups are seeded by the snake, so A holds seed 1, B 2, C 3 and D 4: the A and B winners are the two expected strongest and now meet at the earliest in the final, as seeds 1 and 2 would. Each winner meets a runner-up from the other half's groups, and seed 1 gets the runner-up expected weakest (the snake puts seed 7 in B): expected 1 v 7, 4 v 6 | 3 v 5, 2 v 8. Group mates still only meet again in a final.
+- `Groups.byGroupOrder(g)` holds the order (four groups: the fixed order above; two groups: A1 v B2, B1 v A2 as before; otherwise the mirror group, which no format reaches). `cupBracketByGroup()` uses it and now also returns each position's place (`labels`: 'A1', 'B2', …), which the Draw the cups step shows instead of working the mirror out again. The format card's description says the new order.
+- Only the Season final draws the cups by group (`cupDraw: 'groups'`), so nothing else changes. Stored data unchanged; a cup draw already made keeps its bracket.
+- Tested in the browser against the PHP container (`NEWTON_DC=1`): a 16-player Season final through every group match; Draw the cups lists A1 v B2, D1 v C2, C1 v D2, B1 v A2 and A3 v B4, D3 v C4, C3 v D4, B3 v A4 with the right players from the group tables; the drawn cups have them in that order, and the semifinals are A1/D1 and C1/B1 after round 1.
+- Files changed: `js/groups.js`, `js/bracket-rendering.js`, `js/results-config.js`, `js/clean-match-progression.js` (comment), `Docs/SEASON-FINAL.md`.
+
 ## **v5.5.2** — NewTon DC Only: The Lens Steps Aside (2026-11-16)
 
 ### Release
